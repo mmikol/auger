@@ -1,0 +1,22 @@
+origin_dc,dest_region,std_transit_days,cost_per_kg_usd
+"Reno, NV",US West,2,1.1
+"Reno, NV",US Central,3,1.25
+"Reno, NV",US East,5,1.4
+"Reno, NV",Canada,4,2.1
+"Reno, NV",Mexico,5,2.35
+Memphis TN,US West,4,1.1
+Memphis TN,US Central,2,1.25
+Memphis TN,US East,3,1.4
+Memphis TN,US East,3,1.55
+Memphis TN,Canada,5,2.1
+Memphis TN,Mexico,4,2.35
+Columbus OH,US West,5,1.1
+Columbus OH,US Central,2,1.25
+Columbus OH,US East,2,1.4
+Columbus OH,Canada,3,2.1
+Columbus OH,Mexico,6,2.35
+Dallas TX,US West,3,1.1
+Dallas TX,US Central,2,1.25
+Dallas TX,US East,4,1.4
+Dallas TX,Canada,6,2.1
+Dallas TX,Mexico,3,2.35

@@ -1,0 +1,418 @@
+#!/usr/bin/env bash
+# Auger launcher.
+#   ./auger up        build and start the container, then open the app
+#   ./auger down      stop the container (your EDAs stay in the data folder)
+#   ./auger logs      follow the container log
+#   ./auger status    is it running?
+#   ./auger check     ask the running app to check itself (about one second)
+#   ./auger settings  print every setting, its value and where it came from (auger.env, the shell, the default)
+#   ./auger backup    save every EDA to ./backups/auger-<date>.tgz
+#   ./auger local     run without Docker (needs uv)
+#   ./auger test      run the test suite (needs the .venv made by `local`)
+# EDAs are kept in ./data (set AUGER_DATA to another folder to move them).
+set -euo pipefail
+cd "$(dirname "$0")"
+
+# Settings under their names from before the rename (CROSSDOCK_*) still work: each is used as its AUGER_* form
+# unless that is set too, and one line lists them (the app says the same in app/setting_names.py).
+old_names=""
+for old in $(compgen -e | LC_ALL=C sort); do
+  case "${old}" in CROSSDOCK_*) ;; *) continue ;; esac
+  new="AUGER_${old#CROSSDOCK_}"
+  given="${!new:-}"
+  if [ -n "${given//[[:space:]]/}" ]; then
+    old_names="${old_names:+${old_names}, }${old} -> ${new} (not used: ${new} is set)"
+  else
+    export "${new}=${!old}"
+    old_names="${old_names:+${old_names}, }${old} -> ${new}"
+  fi
+  unset "${old}"
+done
+[ -z "${old_names}" ] || echo "Old setting names in use, still read: ${old_names}. Rename them to the new names." >&2
+
+# ---- the settings file (agent settings, 2026-11-18; docs/SETTINGS.md "The settings file")
+# auger.env (AUGER_ENV_FILE, in the shell, names another) holds NAME=value lines; auger.env.example lists every
+# setting. Every command but test reads it. A variable set in the shell wins over the file (one set to nothing does
+# not). A line that is not NAME=value, or names no setting, is said in one line; up and local stop on it.
+# AUGER_SOURCES tells the app where each value came from ("KEY:source ..."; app/settings_table.py).
+ENV_FILE="${AUGER_ENV_FILE:-auger.env}"
+EXAMPLE="auger.env.example"
+KNOWN=""                    # the settings auger.env.example lists, in its order
+[ ! -f "${EXAMPLE}" ] || KNOWN="$(sed -n 's/^# \(AUGER_[A-Z0-9_]*\)=.*/\1/p' "${EXAMPLE}" | tr '\n' ' ')"
+FILE_NAME="${ENV_FILE##*/}"
+FILE_PROBLEMS=""            # one line per line of the file that is not used
+SOURCES=""                  # " KEY:source" for every value the shell or the file gave, or the launcher worked out
+SHELL_SET=" "
+for name in $(compgen -e); do
+  case "${name}" in AUGER_*) given="${!name}"; [ -z "${given//[[:space:]]/}" ] || SHELL_SET="${SHELL_SET}${name} " ;; esac
+done
+
+known_setting() {  # $1 = AUGER_<KEY>
+  case " ${KNOWN} " in *" $1 "*) return 0 ;; esac
+  [ -z "${KNOWN}" ] && case "$1" in AUGER_*) return 0 ;; esac   # without the example every AUGER_* name is taken
+  return 1
+}
+
+read_settings_file() {
+  [ -f "${ENV_FILE}" ] || return 0
+  local number=0 line name value
+  local assignment='^(export[[:space:]]+)?([A-Za-z_][A-Za-z0-9_]*)[[:space:]]*=[[:space:]]*(.*)$'
+  local double='^"(.*)"[[:space:]]*(#.*)?$' single="^'(.*)'[[:space:]]*(#.*)?\$"
+  while IFS= read -r line || [ -n "${line}" ]; do
+    number=$((number + 1))
+    line="${line%$'\r'}"
+    line="${line#"${line%%[![:space:]]*}"}"
+    case "${line}" in '' | '#'*) continue ;; esac
+    if ! [[ "${line}" =~ ${assignment} ]]; then
+      FILE_PROBLEMS="${FILE_PROBLEMS}${ENV_FILE} line ${number}: not NAME=value"$'\n'
+      continue
+    fi
+    name="${BASH_REMATCH[2]}"
+    value="${BASH_REMATCH[3]}"
+    if [[ "${value}" =~ ${double} ]] || [[ "${value}" =~ ${single} ]]; then
+      value="${BASH_REMATCH[1]}"
+    else
+      value="${value%%[[:space:]]#*}"              # a comment after the value
+      value="${value%"${value##*[![:space:]]}"}"
+    fi
+    if [ "${name}" = "AUGER_ENV_FILE" ]; then
+      FILE_PROBLEMS="${FILE_PROBLEMS}${ENV_FILE} line ${number}: AUGER_ENV_FILE works in the shell only"$'\n'
+      continue
+    fi
+    if ! known_setting "${name}"; then
+      FILE_PROBLEMS="${FILE_PROBLEMS}${ENV_FILE} line ${number}: ${name} is not a setting (${EXAMPLE} lists them)"$'\n'
+      continue
+    fi
+    case "${SHELL_SET}" in *" ${name} "*) continue ;; esac   # the shell wins
+    export "${name}=${value}"
+    [ -z "${value//[[:space:]]/}" ] || SOURCES="${SOURCES} ${name#AUGER_}:${FILE_NAME// /_}"
+  done < "${ENV_FILE}"
+}
+
+if [ "${1:-up}" != "test" ]; then   # the tests run with the defaults, whatever auger.env says
+  read_settings_file
+  for name in ${SHELL_SET}; do SOURCES="${SOURCES} ${name#AUGER_}:shell"; done
+  [ -z "${FILE_PROBLEMS}" ] || printf '%s' "${FILE_PROBLEMS}" >&2
+fi
+
+source_of() {  # $1 = KEY: where its value came from, as SOURCES says; "default" when it says nothing
+  local found=" ${SOURCES} " named="default"
+  [[ "${found}" != *" $1:"* ]] || { found="${found##* $1:}"; named="${found%% *}"; }
+  printf '%s\n' "${named}"
+}
+
+sources_in_force() {  # the entries of SOURCES whose setting holds a value now, for AUGER_SOURCES
+  local entry key value out=""
+  for entry in ${SOURCES}; do
+    key="AUGER_${entry%%:*}"
+    value="${!key:-}"
+    [ -z "${value//[[:space:]]/}" ] || out="${out:+${out} }${entry}"
+  done
+  echo "${out}"
+}
+
+PORT="${AUGER_PORT:-8321}"
+URL="http://localhost:${PORT}"
+DATA="${AUGER_DATA:-$(pwd)/data}"
+export AUGER_DATA="${DATA}" AUGER_UID="$(id -u)" AUGER_GID="$(id -g)"
+OLD_CONTAINER="crossdock"   # the container's name before the rename; up and down remove it, status names it
+
+need_docker() {
+  if ! command -v docker >/dev/null 2>&1; then
+    echo "Docker is not installed. Install Docker Desktop or OrbStack, or run './auger local'." >&2
+    exit 1
+  fi
+  if ! docker info >/dev/null 2>&1 && command -v colima >/dev/null 2>&1; then
+    echo "Starting Docker (Colima)..."
+    colima start >/dev/null 2>&1 || true
+  fi
+  if ! docker info >/dev/null 2>&1; then
+    echo "Docker is installed but not running. Run 'colima start' (or open Docker Desktop), then try again." >&2
+    exit 1
+  fi
+}
+
+old_container() {  # "true" or "false" (running or not) when the container of the old name exists; nothing otherwise
+  command -v docker >/dev/null 2>&1 || return 0
+  docker container inspect --format '{{.State.Running}}' "${OLD_CONTAINER}" 2>/dev/null || true
+}
+
+remove_old_container() {  # its data is a folder of this computer, mounted at /data: removing the container keeps it
+  [ -n "$(old_container)" ] || return 0
+  local kept
+  kept="$(docker container inspect --format '{{range .Mounts}}{{if eq .Destination "/data"}}{{.Source}}{{end}}{{end}}' "${OLD_CONTAINER}" 2>/dev/null || true)"
+  docker stop "${OLD_CONTAINER}" >/dev/null 2>&1 || true
+  docker rm "${OLD_CONTAINER}" >/dev/null
+  docker network rm "${OLD_CONTAINER}_default" >/dev/null 2>&1 || true
+  echo "Stopped and removed the container ${OLD_CONTAINER} (the app's name before Auger); its EDAs stay in ${kept:-its data folder}."
+}
+
+wait_ready() {
+  for _ in $(seq 1 60); do
+    if curl -fsS "${URL}/api/health" >/dev/null 2>&1; then return 0; fi
+    sleep 0.5
+  done
+  return 1
+}
+
+ensure_venv() {
+  if [ ! -x .venv/bin/python ]; then
+    command -v uv >/dev/null 2>&1 || { echo "uv is needed for local mode: https://docs.astral.sh/uv/" >&2; exit 1; }
+    uv venv --python 3.12 .venv
+    uv pip install --python .venv/bin/python -r requirements.txt
+  fi
+}
+
+# ---- the container's size (agent settings; docs/SETTINGS.md "Container")
+# AUGER_CONTAINER_MEMORY / AUGER_CONTAINER_CPUS become compose's mem_limit / cpus. Not set: 3/4 of the Colima VM's
+# memory and all its CPUs. AUGER_MEMORY (DuckDB) and AUGER_PY_MB (one run of Python) not set: half and a third of the
+# container's memory. A limit larger than the VM is refused (up) or said (settings).
+colima_vm() {  # "<cpus> <memory MiB> <profile> <status>" of the Colima VM (a running one first, then "default"); nothing without Colima
+  command -v colima >/dev/null 2>&1 || return 0
+  colima list --json 2>/dev/null | awk '
+    function field(line, key) {
+      if (match(line, "\"" key "\":\"[^\"]*\"")) return substr(line, RSTART + length(key) + 4, RLENGTH - length(key) - 5)
+      if (match(line, "\"" key "\":[0-9.]+")) return substr(line, RSTART + length(key) + 3, RLENGTH - length(key) - 3)
+      return ""
+    }
+    {
+      cpus = field($0, "cpus"); bytes = field($0, "memory")
+      if (cpus == "" || bytes == "") next
+      name = field($0, "name")
+      score = (field($0, "status") == "Running") * 2 + (name == "default")
+      if (!found || score > best) { found = 1; best = score; out = cpus " " int(bytes / 1048576) " " name " " field($0, "status") }
+    }
+    END { if (found) print out }' || true
+}
+
+memory_mib() {  # an amount of memory as compose reads it (4g, 4.5GiB, 4608m, 4608MB) in whole MiB; nothing when it is none
+  printf '%s\n' "$1" | awk '{
+    v = $0; gsub(/^[ \t]+|[ \t]+$/, "", v)
+    if (v !~ /^[0-9]+(\.[0-9]+)?[ ]?[kKmMgGtT][iI]?[bB]?$/) exit 1
+    n = v; sub(/[ ]?[kKmMgGtT][iI]?[bB]?$/, "", n)
+    u = tolower(substr(v, length(n) + 1)); gsub(/ /, "", u); u = substr(u, 1, 1)
+    printf "%d\n", n * ((u == "k") ? 1 / 1024 : (u == "m") ? 1 : (u == "g") ? 1024 : 1048576)
+  }' || true
+}
+
+gib() { awk -v mib="$1" 'BEGIN { printf "%g GiB", mib / 1024 }'; }
+
+SIZE_PROBLEM=""   # the one line that refuses the container's size
+size_container() {  # sets VM_* and exports the container's size and what derives from it; only a running VM counts
+  local vm memory cpus mib wanted_gib wanted_cpus
+  vm="$(colima_vm)"
+  VM_CPUS="" VM_MIB="" VM_PROFILE="" VM_STATUS="" VM_SHOWN=""
+  [ -z "${vm}" ] || read -r VM_CPUS VM_MIB VM_PROFILE VM_STATUS <<< "${vm}"
+  VM_SHOWN="${VM_PROFILE}"
+  if [ -n "${VM_MIB}" ] && [ "${VM_STATUS}" != "Running" ]; then   # docker does not run in it: it sizes nothing
+    VM_SHOWN="${VM_PROFILE}, ${VM_STATUS:-not running}"
+    VM_CPUS_SEEN="${VM_CPUS}" VM_MIB_SEEN="${VM_MIB}"
+    VM_CPUS="" VM_MIB=""
+  fi
+  memory="${AUGER_CONTAINER_MEMORY:-}" cpus="${AUGER_CONTAINER_CPUS:-}" mib=""
+  if [ -n "${memory//[[:space:]]/}" ]; then
+    mib="$(memory_mib "${memory}")"
+    if [ -z "${mib}" ]; then
+      SIZE_PROBLEM="AUGER_CONTAINER_MEMORY is \"${memory}\"; it must be an amount of memory such as 4g or 4608m."
+    elif [ "${mib}" -lt 512 ]; then
+      SIZE_PROBLEM="AUGER_CONTAINER_MEMORY is ${memory}; it must be at least 512m."
+      mib=""
+    fi
+  elif [ -n "${VM_MIB}" ]; then
+    mib=$((VM_MIB * 3 / 4))
+    export AUGER_CONTAINER_MEMORY="${mib}m"
+    SOURCES="${SOURCES} CONTAINER_MEMORY:derived"
+  fi
+  if [ -n "${cpus//[[:space:]]/}" ]; then
+    if ! [[ "${cpus}" =~ ^[0-9]+(\.[0-9]+)?$ ]] || awk -v n="${cpus}" 'BEGIN { exit !(n + 0 <= 0) }'; then
+      SIZE_PROBLEM="${SIZE_PROBLEM:-AUGER_CONTAINER_CPUS is \"${cpus}\"; it must be a number of CPUs above 0, such as 2 or 1.5.}"
+      cpus=""
+    fi
+  elif [ -n "${VM_CPUS}" ]; then
+    cpus="${VM_CPUS}"
+    export AUGER_CONTAINER_CPUS="${cpus}"
+    SOURCES="${SOURCES} CONTAINER_CPUS:derived"
+  fi
+  if [ -z "${SIZE_PROBLEM}" ] && [ -n "${VM_MIB}" ]; then
+    wanted_gib=$(((VM_MIB + 1023) / 1024)) wanted_cpus="${VM_CPUS}"
+    [ -z "${mib}" ] || [ "${mib}" -le "${VM_MIB}" ] || wanted_gib=$(((mib + 1023) / 1024))
+    if [ -n "${cpus}" ] && awk -v n="${cpus}" -v vm="${VM_CPUS}" 'BEGIN { exit !(n + 0 > vm + 0) }'; then
+      wanted_cpus="$(awk -v n="${cpus}" 'BEGIN { printf "%d", (n == int(n)) ? n : int(n) + 1 }')"
+    fi
+    if [ -n "${mib}" ] && [ "${mib}" -gt "${VM_MIB}" ]; then
+      SIZE_PROBLEM="AUGER_CONTAINER_MEMORY is ${AUGER_CONTAINER_MEMORY}, more than the Colima VM's $(gib "${VM_MIB}"). Lower it, or give the VM more: colima stop; colima start --memory ${wanted_gib} --cpu ${wanted_cpus}"
+    elif [ "${wanted_cpus}" != "${VM_CPUS}" ]; then
+      SIZE_PROBLEM="AUGER_CONTAINER_CPUS is ${cpus}, more than the Colima VM's ${VM_CPUS}. Lower it, or give the VM more: colima stop; colima start --memory ${wanted_gib} --cpu ${wanted_cpus}"
+    fi
+  fi
+  if [ -n "${mib}" ]; then   # DuckDB and one run of Python share the container with the app itself
+    if [ -z "${AUGER_MEMORY:-}" ] || [ -z "${AUGER_MEMORY//[[:space:]]/}" ]; then
+      export AUGER_MEMORY="$((mib / 2))MiB"
+      SOURCES="${SOURCES} MEMORY:derived"
+    fi
+    if [ -z "${AUGER_PY_MB:-}" ] || [ -z "${AUGER_PY_MB//[[:space:]]/}" ]; then
+      export AUGER_PY_MB="$((mib / 3))"
+      SOURCES="${SOURCES} PY_MB:derived"
+    fi
+  fi
+}
+
+in_container() {  # $1 setting, $2 a file of this computer: where the container sees it (under /data), or one line and 1
+  local file="$2" data="${DATA}"
+  case "${data}" in "~/"*) data="${HOME}/${data#\~/}" ;; /*) ;; *) data="$(pwd)/${data#./}" ;; esac
+  case "${file}" in "~/"*) file="${HOME}/${file#\~/}" ;; /*) ;; *) file="$(pwd)/${file#./}" ;; esac
+  case "${file}" in
+    "${data%/}/"*) printf '/data/%s' "${file#"${data%/}/"}" ;;
+    *) echo "$1 is $2, outside the data folder ${data}: the container sees only that folder. Move the file into it." >&2; return 1 ;;
+  esac
+}
+
+env_line() {  # $1 name, $2 value, as compose's env_file reads it: '...' is taken as it is; with a ' in it, "..." escaped
+  local value="$2"
+  case "${value}" in
+    *"'"*)
+      value="${value//\\/\\\\}"; value="${value//\"/\\\"}"; value="${value//\$/\\\$}"
+      printf '%s="%s"\n' "$1" "${value}" ;;
+    *) printf "%s='%s'\n" "$1" "${value}" ;;
+  esac
+}
+
+container_settings() {  # the settings file compose hands the container: every AUGER_* setting in force (stdout)
+  local name value
+  for name in $(compgen -e | LC_ALL=C sort); do
+    case "${name}" in
+      AUGER_DATA | AUGER_PORT | AUGER_UID | AUGER_GID | AUGER_NO_OPEN | AUGER_ENV_FILE | AUGER_FILES | AUGER_SOURCES) continue ;;
+      AUGER_*) ;;
+      *) continue ;;
+    esac
+    value="${!name}"
+    [ -n "${value//[[:space:]]/}" ] || continue
+    case "${name}" in AUGER_WORDS | AUGER_UNITS) value="$(in_container "${name}" "${value}")" || return 1 ;; esac
+    env_line "${name}" "${value}"
+  done
+  env_line AUGER_SOURCES "$(sources_in_force | sed -e 's/ *DATA:[^ ]*//' -e 's/ *PORT:[^ ]*//') DATA:compose.yaml PORT:compose.yaml"
+}
+
+print_settings() {  # every setting of auger.env.example: where its value came from and the value; then the Colima VM
+  local name key value where width=0
+  for name in ${KNOWN}; do [ "${#name}" -le "${width}" ] || width="${#name}"; done
+  printf "%-${width}s  %-12s  %s\n" "setting" "source" "value"
+  for name in ${KNOWN}; do
+    key="${name#AUGER_}"
+    value="${!name:-}"
+    if [ -n "${value//[[:space:]]/}" ]; then
+      where="$(source_of "${key}")"
+    else
+      where="default"
+      value="$(sed -n "s/^# ${name}= .*# .*default \([^;]*\).*/\1/p; s/^# ${name}=\([^ ]\{1,\}\) .*/\1/p" "${EXAMPLE}" | head -1)"
+      value="${value:--}"
+    fi
+    printf "%-${width}s  %-12s  %s\n" "${name}" "${where}" "${value}"
+  done
+  echo
+  if [ -n "${VM_MIB}" ]; then
+    echo "Colima VM (${VM_SHOWN}): ${VM_CPUS} CPUs, $(gib "${VM_MIB}"). Change it: colima stop; colima start --memory N --cpu N"
+  elif [ -n "${VM_MIB_SEEN:-}" ]; then
+    echo "Colima VM (${VM_SHOWN}): ${VM_CPUS_SEEN} CPUs, $(gib "${VM_MIB_SEEN}"); it sizes the container once it runs. Change it: colima stop; colima start --memory N --cpu N"
+  else
+    echo "Colima VM: none found (colima list). The container gets no memory or CPU limit unless AUGER_CONTAINER_* is set."
+  fi
+  echo "Settings file: ${ENV_FILE}$([ -f "${ENV_FILE}" ] || echo " (none; ${EXAMPLE} lists every setting)")"
+}
+
+case "${1:-up}" in
+  up)
+    [ -z "${FILE_PROBLEMS}" ] || exit 1
+    need_docker
+    size_container
+    if [ -n "${SIZE_PROBLEM}" ]; then echo "${SIZE_PROBLEM}" >&2; exit 1; fi
+    # compose reads the settings through env_file: a copy of the file with the shell's values on top (compose.yaml)
+    settings_folder="$(mktemp -d "${TMPDIR:-/tmp}/auger-settings.XXXXXX")"
+    trap 'rm -rf "${settings_folder}"' EXIT
+    container_settings > "${settings_folder}/auger.env" || exit 1
+    export AUGER_ENV_FILE="${settings_folder}/auger.env"
+    mkdir -p "${DATA}"
+    if ! docker compose build; then
+      # Building needs the internet the first time only. Without it, the version built before still starts.
+      docker image inspect auger:local >/dev/null 2>&1 || { echo "Auger could not be built. The first './auger up' needs an internet connection." >&2; exit 1; }
+      echo "Could not rebuild (no internet?). Starting the version built earlier."
+    fi
+    remove_old_container   # it holds the port; the new container starts on the same data folder
+    docker compose up -d --no-build
+    if wait_ready; then
+      echo "Auger is running: ${URL}   EDAs in ${DATA}"
+      [ -n "${AUGER_NO_OPEN:-}" ] || open "${URL}" 2>/dev/null || true
+    else
+      echo "The container started but is not answering. Last log lines:" >&2
+      docker compose logs --tail 40 >&2
+      exit 1
+    fi
+    ;;
+  down)
+    need_docker
+    docker compose down
+    remove_old_container
+    ;;
+  logs)
+    need_docker
+    docker compose logs -f --tail 100
+    ;;
+  status)
+    if curl -fsS "${URL}/api/health" 2>/dev/null; then echo; echo "Running: ${URL}"; else echo "Not running."; fi
+    state="$(old_container)"
+    if [ "${state}" = "true" ]; then
+      echo "The container ${OLD_CONTAINER} (the app's name before Auger) is running; './auger up' replaces it."
+    elif [ -n "${state}" ]; then
+      echo "The container ${OLD_CONTAINER} (the app's name before Auger) is stopped; './auger up' or './auger down' removes it."
+    fi
+    ;;
+  check)
+    if ! report="$(curl -fsS --max-time 60 "${URL}/api/selfcheck" 2>/dev/null)"; then
+      echo "Auger is not answering. Run './auger down' and then './auger up'." >&2
+      exit 1
+    fi
+    printf '%s' "${report}" | python3 -c '
+import json, sys
+report = json.load(sys.stdin)
+for line in report["lines"]:
+    print("{:<7} {}: {}".format(line["status"], line["title"], line["verdict"]))
+print(report["verdict"])
+sys.exit(0 if report["ok"] else 1)'
+    ;;
+  backup)
+    if [ ! -d "${DATA}/cases" ]; then echo "There are no EDAs in ${DATA} yet." >&2; exit 1; fi
+    if curl -fsS "${URL}/api/health" >/dev/null 2>&1; then
+      echo "Auger is running. Run './auger down' first, so that the copy is taken while nothing is being written." >&2
+      exit 1
+    fi
+    mkdir -p backups
+    out="backups/auger-$(date +%Y-%m-%d-%H%M).tgz"
+    tar -czf "${out}" --exclude tmp -C "${DATA}" .
+    echo "Saved ${out}"
+    ;;
+  settings)
+    size_container
+    print_settings
+    [ -z "${SIZE_PROBLEM}" ] || echo "${SIZE_PROBLEM}" >&2
+    [ -z "${FILE_PROBLEMS}${SIZE_PROBLEM}" ] || exit 1
+    ;;
+  local)
+    [ -z "${FILE_PROBLEMS}" ] || exit 1
+    ensure_venv
+    unset AUGER_CONTAINER_MEMORY AUGER_CONTAINER_CPUS   # no container: they do not apply
+    AUGER_SOURCES="$(sources_in_force)"
+    export AUGER_SOURCES
+    echo "Auger (no Docker): ${URL}   EDAs in ${AUGER_DATA}   Ctrl-C to stop"
+    exec .venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port "${PORT}" --no-access-log
+    ;;
+  test)
+    ensure_venv
+    uv pip install --python .venv/bin/python -q -r requirements-dev.txt
+    shift || true
+    exec .venv/bin/python -m pytest "$@"
+    ;;
+  *)
+    sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'
+    exit 2
+    ;;
+esac

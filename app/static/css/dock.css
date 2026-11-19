@@ -1,0 +1,51 @@
+/* The bottom dock (js/views/data/dock.js): its tabs, Table and Code, and the Code tab.
+   dk-  the dock. The Table tab is data.css's (dt-), the code editor map.css's (ce-, tk-). */
+
+.dk-pane { display: flex; flex: 1 1 0; flex-direction: column; min-width: 0; min-height: 0; }
+.dk-pane[hidden] { display: none; }
+
+/* the tabs lead the head of either tab, as tall as its first line; the chosen one is underlined at its foot */
+.dk-tabs-wrap {
+  display: flex; flex: none; align-self: stretch; margin: -4px 4px -4px calc(-1 * var(--sp-3)); padding-right: 4px;
+  border-right: 1px solid var(--line);
+}
+.dk-tabs.ui-tabs { gap: 0; padding: 0; border-bottom: 0; }
+.dk-tabs .ui-tab { height: auto; min-height: 36px; padding: 0 12px; border-radius: 0; font-weight: 600; }
+.dk-tabs .ui-tab[aria-selected="true"]::after { right: 12px; bottom: 0; left: 12px; }
+.dk-tabs .ui-tab:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+
+/* ---- the Code tab ---- */
+.dk-code { display: flex; flex: 1 1 0; flex-direction: column; min-width: 0; min-height: 0; }
+.dk-head {
+  display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: 4px var(--sp-2); min-height: 36px;
+  padding: 4px var(--sp-2) 4px var(--sp-3); border-bottom: 1px solid var(--line); color: var(--ink-2); white-space: nowrap;
+}
+.dk-head > .ui-btn, .dk-head > .ui-seg { flex: none; }
+.dk-node { display: inline-flex; flex: 0 1 auto; align-items: center; gap: 6px; min-width: 0; }
+.dk-icon { flex: none; color: var(--ink-2); }
+.dk-title { min-width: 0; overflow: hidden; color: var(--ink); font-weight: 600; text-overflow: ellipsis; }
+.dk-formal { flex: none; color: var(--muted); font-size: var(--fs-xs); }
+.dk-lang {
+  flex: none; padding: 1px 7px; border: 1px solid var(--accent); border-radius: var(--radius-ctl, 999px); color: var(--accent);
+  font-family: var(--mono); font-size: var(--fs-xs); letter-spacing: 0; line-height: 14px;
+}
+.dk-lang.is-other { background: var(--accent); color: var(--accent-ink); }
+.dk-unsaved { flex: none; color: var(--warn-ink); font-size: 10px; line-height: 1; }
+.dk-rows { flex: none; color: var(--muted); font-family: var(--mono); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
+.dk-fill { flex: 1 1 0; min-width: 0; }
+.dk-readonly { flex: none; color: var(--ink-2); font-size: var(--fs-sm); }
+.dk-body { position: relative; display: flex; flex: 1 1 0; flex-direction: column; min-height: 0; }
+.dk-body > .ce.is-fill { flex: 1 1 0; min-height: 0; }
+.dk-body > .ui-empty { flex: 1 1 0; }
+
+/* what the code printed, and the one-line error (as a Map cell's) */
+.dk-out {
+  flex: none; box-sizing: border-box; max-height: calc(6 * 16px + 10px); margin: 0; padding: 5px 12px; overflow: auto;
+  border-top: 1px solid var(--line); color: var(--ink-2); font: 11.5px/16px var(--mono); white-space: pre; user-select: text; -webkit-user-select: text;
+}
+.dk-error {
+  display: flex; flex: none; align-items: center; gap: 6px; box-sizing: border-box; min-height: 26px; padding: 0 12px; overflow: hidden;
+  border-top: 1px solid var(--line); background: var(--critical-soft); color: var(--critical-ink); font-size: var(--fs-sm); white-space: nowrap;
+}
+.dk-error > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.dk-error > .ui-icon { flex: none; }

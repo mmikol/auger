@@ -1,0 +1,28 @@
+/* Page defects of wave 16 and Branch (owner: page), loaded just before look.css (which stays last). Colours come from
+   tokens.css only. */
+
+/* ---- the header of a column in the table below (js/grid.js, css/grid.css, css/filters.css): the filter button (top
+   right) and the menu button (bottom right) show on hover / focus / a picked column, as before; while they show, the
+   name makes room for the filter button; the small chart always leaves the menu button's room: neither button ever
+   covers the end of the name or a bar of the chart; every bar can be clicked. A filtered column keeps its filter button, and its room, always (filters.css). ---- */
+.cd-grid .ag-header-cell:is(:hover, :focus-visible, :focus-within, .cd-picked):has(> .cd-head-filter) .cd-head-top { padding-right: 16px; }
+.cd-grid .ag-header-cell.cd-filtered:has(> .cd-head-filter) .cd-head-top { padding-right: 18px; }
+/* the chart keeps the menu button's room always (in a column under 96 px it is drawn narrower), so its bars do not move under the pointer */
+.cd-grid .ag-header-cell:has(> .cd-head-menu) .cd-mini { max-width: calc(100% - 16px); }
+
+/* ---- the list of tables (js/views/data/tables-pane.js, name-breaks.js): a long name goes on to the next line after
+   the marks that join its words (a <wbr> after _ - . ...), never inside a word unless one word is longer than the line ---- */
+.dv-list-item > .dv-list-name { overflow-wrap: break-word; word-break: normal; }
+
+/* ---- Map (js/views/data/map.js): its bar (language, downloads) is a strip above the cells in both layouts, so it never
+   stands over a cell (it did over the first cell at 1100 px in the Horizontal layout) ---- */
+.mp { flex-direction: column; }
+.mp > .mp-bar { position: static; flex: none; justify-content: flex-end; padding: 6px var(--sp-3) 0; }
+
+/* ---- the add menu (js/views/data/add-menu.js, add-place.js): wider, in more columns, so it is shorter and fits
+   without scrolling more often; it never covers the view's bar ---- */
+.ui-popover.dv-ops { width: min(1100px, calc(100vw - 16px)); }
+
+/* ---- Branch (js/views/data/branch.js): the question before deleting a step that tables read at ---- */
+.br-ask .br-count { margin: 0 0 var(--sp-2); font-variant-numeric: tabular-nums; }
+.br-ask .ui-dialog-foot { flex-wrap: wrap; }

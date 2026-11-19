@@ -1,0 +1,172 @@
+{
+  "seed": 20260316,
+  "period": {
+    "start": "2026-02-02",
+    "end": "2026-03-29",
+    "change_date": "2026-03-09",
+    "exported": "2026-04-02"
+  },
+  "files": {
+    "shipments.csv": {
+      "rows_in_file": 24070,
+      "true_shipments": 24016,
+      "exact_duplicate_rows": 36,
+      "stale_in_transit_copies": 18,
+      "fat_finger_units_row_shipment_id": "SH507332",
+      "negative_units_rows": 5
+    }
+  },
+  "delivered_shipments": 23493,
+  "late_rate": {
+    "overall": 0.0875,
+    "before": 0.0657,
+    "after": 0.1244
+  },
+  "planted_segment": {
+    "carrier": "Kestrel Logistics",
+    "origin_dc": "Reno NV",
+    "from": "2026-03-09",
+    "delivered_after": 1334,
+    "late_rate_after": 0.4723,
+    "late_rate_before": 0.0829,
+    "rest_late_rate_after": 0.0616,
+    "excess_late_shipments_after": 547.9,
+    "weeks_after": 3,
+    "penalty_per_late_shipment": 12.5,
+    "excess_penalty_per_week_usd": 2282.73
+  },
+  "carrier_share_of_delivered": {
+    "before": {
+      "BlueLine Express": 0.2677,
+      "Ironwood Freight": 0.1667,
+      "Kestrel Logistics": 0.1447,
+      "Local Courier Co": 0.0089,
+      "Summit Parcel": 0.4121
+    },
+    "after": {
+      "BlueLine Express": 0.2472,
+      "Ironwood Freight": 0.1762,
+      "Kestrel Logistics": 0.2342,
+      "Local Courier Co": 0.0095,
+      "Summit Parcel": 0.3329
+    }
+  },
+  "late_rate_by_carrier": {
+    "before": {
+      "BlueLine Express": {
+        "n": 3954,
+        "late_rate": 0.066
+      },
+      "Ironwood Freight": {
+        "n": 2462,
+        "late_rate": 0.078
+      },
+      "Kestrel Logistics": {
+        "n": 2137,
+        "late_rate": 0.0781
+      },
+      "Local Courier Co": {
+        "n": 131,
+        "late_rate": 0.1145
+      },
+      "Summit Parcel": {
+        "n": 6086,
+        "late_rate": 0.0552
+      }
+    },
+    "after": {
+      "BlueLine Express": {
+        "n": 2156,
+        "late_rate": 0.0501
+      },
+      "Ironwood Freight": {
+        "n": 1537,
+        "late_rate": 0.0709
+      },
+      "Kestrel Logistics": {
+        "n": 2043,
+        "late_rate": 0.3358
+      },
+      "Local Courier Co": {
+        "n": 83,
+        "late_rate": 0.1325
+      },
+      "Summit Parcel": {
+        "n": 2904,
+        "late_rate": 0.0589
+      }
+    }
+  },
+  "late_rate_by_dc": {
+    "before": {
+      "Columbus OH": {
+        "n": 3206,
+        "late_rate": 0.0639
+      },
+      "Dallas TX": {
+        "n": 2601,
+        "late_rate": 0.0719
+      },
+      "Memphis TN": {
+        "n": 4481,
+        "late_rate": 0.0643
+      },
+      "Reno NV": {
+        "n": 4482,
+        "late_rate": 0.0649
+      }
+    },
+    "after": {
+      "Columbus OH": {
+        "n": 1956,
+        "late_rate": 0.0613
+      },
+      "Dallas TX": {
+        "n": 1564,
+        "late_rate": 0.0678
+      },
+      "Memphis TN": {
+        "n": 2626,
+        "late_rate": 0.0594
+      },
+      "Reno NV": {
+        "n": 2577,
+        "late_rate": 0.2728
+      }
+    }
+  },
+  "late_rate_by_service": {
+    "before": {
+      "Express": {
+        "n": 4417,
+        "late_rate": 0.0394
+      },
+      "Ground": {
+        "n": 10353,
+        "late_rate": 0.077
+      }
+    },
+    "after": {
+      "Express": {
+        "n": 2644,
+        "late_rate": 0.1021
+      },
+      "Ground": {
+        "n": 6079,
+        "late_rate": 0.1341
+      }
+    }
+  },
+  "traps": [
+    "shipments: 36 exact duplicate rows; 18 shipments also have a stale 'In Transit' copy (keep the last)",
+    "shipments: carrier label variants (case, trailing space, the typo 'Kestrel Logisitcs')",
+    "shipments: status label variants ('DELIVERED', 'delivered '); Cancelled rows are out of scope",
+    "shipments: Reno rows use m/d/yyyy dates, the rest use yyyy-mm-dd",
+    "shipments: weight is in lb for Columbus OH and kg elsewhere (weight_uom)",
+    "shipments: freight_cost is text ('$1,234.50', a few 'N/A'); one units value of 4000; 5 negative units",
+    "shipments: 'Local Courier Co' is not in the carrier master (orphan key)",
+    "lanes: 'Reno, NV' vs 'Reno NV'; the Memphis TN -> US East lane is listed twice (join fan-out)",
+    "carriers.xlsx: two title rows and a blank row above the header; a Notes sheet",
+    "dc_daily: Columbus capacity is in cartons of 10 units; a TOTAL row at the bottom"
+  ]
+}

@@ -1,0 +1,58 @@
+/* The Metric view (views/data/board-metric.js, SPEC 45): cards of numbers - the name small, the value large, nothing
+   else - and, under Edit, the list of metrics below them. Colours come from tokens.css only; a value is never coloured
+   by what it is (no good / bad colours): ink for a value, muted for a value that is Null, the error ink for a card
+   that cannot be worked out. */
+
+.bd-metric .mt-stage { display: flex; flex-direction: column; }
+.mt-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(168px, 1fr)); gap: var(--sp-2); padding: var(--sp-2);
+  align-content: start;
+}
+.mt-card {
+  position: relative; display: flex; flex-direction: column; gap: 2px; min-width: 0; max-width: 320px; padding: 10px 12px 12px;
+  container-type: inline-size;
+  border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface);
+}
+.mt-label {
+  padding-right: 22px; overflow: hidden; color: var(--ink-2); font-size: var(--fs-sm); line-height: 16px;
+  text-overflow: ellipsis; white-space: nowrap;
+}
+.mt-value {
+  overflow: hidden; color: var(--ink); font-size: clamp(var(--fs-lg), 16cqi, var(--fs-2xl)); font-weight: 600; line-height: 1.25;
+  font-variant-numeric: tabular-nums; letter-spacing: -0.01em; text-overflow: ellipsis; white-space: nowrap;
+}
+.mt-card.is-blank .mt-value { color: var(--muted); font-weight: 400; }
+.mt-error {
+  display: -webkit-box; overflow: hidden; color: var(--critical-ink); font-size: var(--fs-sm); line-height: 16px;
+  -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere;
+}
+.mt-card-menu { position: absolute; top: 6px; right: 6px; opacity: 0; transition: opacity 120ms; }
+.mt-card:hover .mt-card-menu, .mt-card:focus-within .mt-card-menu, .mt-card-menu[aria-expanded="true"] { opacity: 1; }
+@container (max-width: 260px) {
+  .mt-grid { grid-template-columns: 1fr; }
+}
+
+/* the list of metrics (Edit) */
+.mt-full { color: var(--ink-2); font-size: var(--fs-sm); }
+.mt-editor {
+  display: flex; flex-direction: column; gap: var(--sp-2); margin: 0; padding: var(--sp-2); list-style: none;
+  border-top: 1px solid var(--line);
+}
+.mt-row {
+  display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 6px 8px 8px;
+  border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2);
+}
+.mt-row.is-dragging { opacity: 0.5; }
+.mt-row.is-over { box-shadow: inset 0 2px 0 var(--accent); }
+.mt-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px var(--sp-2); min-width: 0; }
+.mt-line > .ui-field { flex: 1 1 100%; }
+.mt-where > .ui-link { margin-left: auto; }
+.mt-grip {
+  flex: none; width: 16px; color: var(--muted); font-size: var(--fs-md); line-height: 24px; text-align: center;
+  cursor: grab; user-select: none; touch-action: none;
+}
+.mt-grip:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; border-radius: var(--radius-sm); }
+.mt-name { flex: 1 1 120px; min-width: 96px; }
+.mt-agg { flex: 0 1 auto; }
+.mt-col { flex: 1 1 140px; min-width: 120px; }
+.mt-decimals, .mt-currency { width: 104px; }

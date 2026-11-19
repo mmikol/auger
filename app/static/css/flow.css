@@ -1,0 +1,111 @@
+/* The Flow view (js/views/data): the graph of a table's pipeline and the editor beside it. Colours and shapes
+   come from tokens.css; look.css (loaded last) may refine them.
+   dv-work / dv-graph   the room of the view inside the frame (index.js)
+   fg-   the canvas (graph.js): view, world, links, zoom buttons; and what every node shares
+   pb- / pp-  the nodes of the chain and the "+" on its links (flow.js); the names are older than the graph
+   fe-   the editor beside the graph (editor.js) */
+
+.dv-work { display: flex; flex: 1 1 0; min-width: 0; min-height: 0; }
+.dv-graph { position: relative; display: flex; min-width: 240px; min-height: 0; }
+.pp { display: flex; flex: 1 1 0; min-width: 0; min-height: 0; }
+
+/* ---- the canvas ---- */
+.fg { position: relative; display: flex; flex: 1 1 0; min-width: 0; min-height: 0; background: var(--page); }
+.fg-view {
+  position: relative; flex: 1 1 0; min-width: 0; min-height: 0; overflow: auto; outline: none; cursor: grab;
+  scroll-padding: 24px; overscroll-behavior: contain; scrollbar-width: thin;
+}
+.fg-view[data-gesture] { cursor: grabbing; }
+/* the scrolled content: as large as the zoomed graph, in the middle of the room when it is less tall */
+.fg-size { box-sizing: border-box; display: flex; align-items: center; width: max-content; min-width: 100%; min-height: 100%; padding: 24px 24px 44px; }
+.fg-fit { position: relative; flex: none; }
+.fg-world { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; }
+.fg-edges { position: absolute; overflow: visible; pointer-events: none; }
+.fg-edge { fill: none; stroke: var(--line-strong); stroke-width: 1.5; }
+.fg-nodes { margin: 0; padding: 0; list-style: none; }
+.fg-tools {
+  position: absolute; left: var(--sp-2); bottom: var(--sp-2); display: flex; gap: 1px; padding: 2px; border: 1px solid var(--line);
+  border-radius: var(--radius-ctl, 999px); background: var(--surface);
+}
+.fg-tool {
+  min-width: 24px; height: 22px; padding: 0 6px; border: 0; border-radius: var(--radius-ctl, 999px); background: none; color: var(--ink-2);
+  font: inherit; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; cursor: pointer;
+}
+.fg-tool:hover:not(:disabled) { background: var(--surface-2); color: var(--ink); }
+.fg-tool:disabled { opacity: 0.4; cursor: default; }
+.fg-tool:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.fg-zoom { min-width: 44px; }
+
+/* ---- a node: 208 x 60 (flow-layout.js SIZE); two lines ---- */
+.fg-node {
+  position: absolute; left: 0; top: 0; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: 1px;
+  padding: 0 10px 0 12px; border: 1px solid var(--line-strong); border-radius: var(--node-radius, 14px); background: var(--surface);
+  color: var(--ink); cursor: default; user-select: none; -webkit-user-select: none;
+}
+.fg-node:hover { border-color: var(--muted); }
+.fg-node:focus { outline: none; }
+.fg-node:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.fg-node.is-selected { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+/* the port where a link leaves a node; the selected node's is filled */
+.fg-node::after {
+  content: ""; position: absolute; right: -5px; top: 25.5px; box-sizing: border-box; width: 9px; height: 9px;
+  border: 1.5px solid var(--line-strong); border-radius: 50%; background: var(--surface);
+}
+.fg-node.is-selected::after { border-color: var(--accent); background: var(--accent); }
+.fg-out::after, .fg-node.pp-end:not(.has-next)::after { display: none; }
+.fg-node .pb-head { display: flex; align-items: center; gap: 6px; min-width: 0; height: 22px; white-space: nowrap; }
+.fg-node .pb-n { flex: none; color: var(--muted); font-family: var(--mono); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
+.fg-node .pb-icon { flex: none; color: var(--ink-2); }
+.fg-node .pb-title { flex: 1 1 0; min-width: 0; overflow: hidden; font-weight: 600; text-overflow: ellipsis; }
+.fg-node .pb-tools { display: flex; flex: none; align-items: center; }
+.fg-node .pb-tools .ui-switch { min-height: 18px; }
+.fg-node .pb-line { display: flex; align-items: baseline; gap: var(--sp-2); min-width: 0; height: 18px; font-size: var(--fs-sm); white-space: nowrap; }
+.fg-node .pb-sum { flex: 1 1 0; min-width: 0; overflow: hidden; color: var(--ink-2); text-overflow: ellipsis; }
+.fg-node .pb-rows { flex: none; color: var(--muted); font-family: var(--mono); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
+.fg-node .pb-error { color: var(--critical-ink); }
+.fg-node .pb-error > .ui-icon { margin-right: 4px; vertical-align: -2px; }
+.pb.is-off .pb-title, .pb.is-off .pb-sum { color: var(--muted); text-decoration: line-through; }
+.pb.is-dim { opacity: 0.5; }
+.pb.is-broken, .fg-table.is-broken { border-color: var(--critical); }
+.pb.is-view { background: var(--surface-2); }
+.pb-source, .pp-end { background: var(--surface-2); }
+.fg-table { border-style: dashed; background: none; cursor: pointer; }
+.fg-table:hover { background: var(--surface); }
+.fg-ghost { border-style: dashed; border-color: var(--accent); background: var(--accent-soft); }
+
+/* ---- "+" in the middle of a link ---- */
+.pp-add {
+  position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 20px; height: 20px; margin: -10px 0 0 -10px; padding: 0;
+  border: 1px solid var(--line-strong); border-radius: 50%; background: var(--page); color: var(--ink-2); cursor: pointer;
+}
+.pp-add:hover, .pp-add[data-open] { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+.pp-add:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+
+/* ---- the editor ---- */
+.fe { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; background: var(--surface); }
+.fe-head { display: flex; flex: none; align-items: center; gap: 6px; min-height: 36px; padding: 0 6px 0 var(--sp-3); border-bottom: 1px solid var(--line); white-space: nowrap; }
+.fe-head > .pb-icon { flex: none; color: var(--ink-2); }
+.fe-title { flex: 0 1 auto; min-width: 0; overflow: hidden; font-weight: 600; text-overflow: ellipsis; }
+.fe-n { flex: none; color: var(--muted); font-family: var(--mono); font-size: var(--fs-xs); }
+.fe-tools { display: flex; flex: none; align-items: center; gap: 2px; margin-left: auto; }
+.fe-tools .ui-switch { min-height: 20px; margin-right: 4px; }
+.fe-sum { display: flex; flex: none; align-items: baseline; gap: var(--sp-2); padding: 6px var(--sp-3); border-bottom: 1px solid var(--line); color: var(--ink-2); font-size: var(--fs-sm); }
+.fe-sentence { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }
+.fe-rows { flex: none; color: var(--muted); font-family: var(--mono); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fe-error { display: flex; flex: none; gap: 6px; padding: 6px var(--sp-3); border-bottom: 1px solid var(--line); color: var(--critical-ink); font-size: var(--fs-sm); overflow-wrap: anywhere; }
+.fe-error > .ui-icon { flex: none; margin-top: 1px; }
+.fe-body { position: relative; flex: 1 1 0; min-width: 0; min-height: 0; overflow: auto; }
+.fe-view { overflow-x: hidden; }
+.fe-inputs { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: var(--sp-2) var(--sp-3); list-style: none; }
+.pb-link {
+  display: inline-flex; align-items: center; gap: 4px; max-width: 100%; padding: 0; border: 0; background: none; overflow: hidden; color: var(--accent);
+  font: inherit; text-overflow: ellipsis; white-space: nowrap; cursor: pointer;
+}
+.pb-link:hover { text-decoration: underline; }
+.pb-link:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+/* a form fills the editor; its buttons stay in sight under the fields that scroll */
+.fe .dp-form { box-sizing: border-box; max-width: none; min-height: 100%; }
+.fe .dp-form-foot {
+  position: sticky; bottom: 0; z-index: 2; margin: auto calc(-1 * var(--sp-3)) calc(-1 * var(--sp-3)); padding: var(--sp-2) var(--sp-3);
+  border-top: 1px solid var(--line); background: var(--surface);
+}

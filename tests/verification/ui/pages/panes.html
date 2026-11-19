@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panes test page</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../css/tokens.css">
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/ui.css">
+<style>
+  /* Test page only (tests/verification/ui/test_panes.py serves it at /dev/panes.html): two dividers of
+     js/ui/splitter.js, a pane on the left and one under the middle. Not shipped with the app. */
+  .kit { max-width: 900px; margin: 0 auto; padding: 16px 20px; }
+  .kit-pane { display: grid; place-items: center; height: 100%; color: var(--ink-2); font-size: var(--fs-sm); }
+  .kit-frame { height: 300px; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  .kit-panes { display: flex; }
+  .kit-panes-main { display: flex; flex-direction: column; min-width: 80px; }
+  .kit-panes-main > .ui-pane-fill { min-height: 60px; }
+</style>
+</head>
+<body>
+<div id="kit"></div>
+<script type="module">
+import { html, render } from '../js/lib.js';
+import { PaneHandle, usePane } from '../js/ui/index.js';
+
+function Panes() {
+  const left = usePane('kit.left', { initial: 150, min: 96, max: 260 });
+  const under = usePane('kit.under', { initial: 96, min: 48, max: 180 });
+  return html`<div class="kit-frame kit-panes">
+    ${!left.collapsed && html`<div id="kit-left" class="kit-pane" style=${left.style('row')}>tables</div>`}
+    <${PaneHandle} pane=${left} label="tables" collapsible />
+    <div class="ui-pane-fill kit-panes-main">
+      <div class="ui-pane-fill kit-pane">grid</div>
+      <${PaneHandle} pane=${under} direction="column" edge="start" label="chart" collapsible />
+      ${!under.collapsed && html`<div id="kit-under" class="kit-pane" style=${under.style('column')}>chart</div>`}
+    </div>
+  </div>`;
+}
+
+render(html`<main class="kit"><${Panes} /></main>`, document.getElementById('kit'));
+</script>
+</body>
+</html>

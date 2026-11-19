@@ -1,0 +1,13 @@
+/* What the nodes agent added to the Flow view (js/views/data): the icons and levels of the list of tables
+   (tables-pane.js), and small fixes to the editor beside the graph. Loaded after flow.css, before look.css. */
+
+/* ---- the list of tables: a kind icon, made tables one level in under the table they read ---- */
+.dv-list-item { align-items: center; }
+.dv-list-icon { flex: none; color: var(--muted); }
+.dv-list-item.is-selected .dv-list-icon { color: var(--ink-2); }
+/* the name comes first: the size reads smaller, so that the two halves of a split can be told apart in a narrow pane */
+.dv-list-size { font-size: var(--fs-xs); }
+.dv-list li[data-depth]:not([data-depth="0"]) .dv-list-size { color: var(--muted); }
+
+/* ---- a join that repeats rows of its first table (node-words.js repeatsRows): a small mark before its rows ---- */
+.fg-node .pb-grew { display: inline-flex; flex: none; align-self: center; color: var(--warn-ink); }

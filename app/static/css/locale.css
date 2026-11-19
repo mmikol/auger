@@ -1,0 +1,30 @@
+/* The page's locale and input (js/locale.js): the short note under a box whose text cannot be read one way. */
+
+.ui-input.has-note { position: relative; }
+.ui-input-note {
+  position: absolute;
+  right: -1px;   /* under the box's right end: the buttons of a form line start on the left */
+  top: calc(100% + 3px);
+  z-index: var(--z-pop);
+  max-width: 280px;
+  padding: 2px 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  color: var(--critical-ink);
+  font-size: var(--fs-xs);
+  line-height: 16px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+/* A list of values typed into one box (Is in / Not in): the box under the picked values. */
+.lc-values { display: flex; flex-direction: column; gap: var(--sp-1); width: 100%; }
+.lc-values > .ui-input { width: 100%; }
+.lc-values-note { color: var(--ink-2); font-size: var(--fs-xs); }
+
+/* A cell typed by hand that reads two ways (Add rows): marked, its title says why. */
+.dp-rows-cell.is-invalid { outline: 1px solid var(--critical-ink); outline-offset: -1px; }

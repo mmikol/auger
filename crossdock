@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# The launcher under the app's name before the rename: it runs ./auger with the same arguments.
+exec "$(cd "$(dirname "$0")" && pwd)/auger" "$@"

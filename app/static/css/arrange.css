@@ -1,0 +1,22 @@
+/* Free positions and node names (agent drag, SPEC 39; js/views/data/graph.js drag, arrange.js, node-names.js).
+   fg[data-drag]   a canvas whose nodes can be dragged (the Horizontal layout)
+   .is-dragging    a node on its way: above the others, lifted
+   .nn-            a node's own name, its formal name beside it, and the box it is renamed in */
+
+.fg[data-drag] .fg-nodes > .fg-node:not(.mc) { cursor: grab; }
+.fg[data-drag] .mc-head { cursor: grab; }
+.fg-view[data-gesture="drag"], .fg-view[data-gesture="drag"] * { cursor: grabbing !important; }
+.fg-nodes > .is-dragging { z-index: 4; box-shadow: var(--shadow-2, 0 6px 18px rgb(0 0 0 / 0.18)); }
+.fg-view[data-gesture="drag"] .pp-add { pointer-events: none; }
+.fg-arrange { display: inline-flex; align-items: center; justify-content: center; }
+
+/* ---- a node's name: the person's name, then the formal name of its operation, small. The name keeps the room: the
+   formal name wraps to a second line, which is not shown, when both do not fit ---- */
+.nn { display: flex; flex: 1 1 0; flex-wrap: wrap; align-items: baseline; align-content: flex-start; column-gap: 6px; min-width: 0; height: 1.45em; overflow: hidden; line-height: 1.45; }
+.nn > .pb-title, .nn > .mc-title, .nn > .fe-title { flex: 0 1 auto; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nn-formal { flex: 0 0 auto; color: var(--muted); font-size: var(--fs-xs); font-weight: 400; white-space: nowrap; }
+.nn-edit {
+  flex: 1 1 0; min-width: 0; height: 20px; padding: 0 4px; border: 1px solid var(--focus); border-radius: var(--radius-sm, 4px);
+  background: var(--surface); color: var(--ink); font: inherit; font-weight: 600;
+}
+.nn-edit:focus { outline: none; box-shadow: 0 0 0 2px color-mix(in srgb, var(--focus) 30%, transparent); }

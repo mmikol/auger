@@ -1,0 +1,52 @@
+/* The chart of a chart board (js/views/chart/panel.js): type icons and actions on top, the wells, the chart, the
+   selected mark with Keep / Remove and the Data grid. It takes the height its board gives it; in a wide board
+   the wells stand beside the chart. Colours are tokens from tokens.css only. */
+
+.cp {
+  position: relative; display: flex; flex-direction: column; flex: 1 1 0; width: 100%; height: 100%; min-width: 0; min-height: 0;
+  container-type: inline-size; background: var(--surface); color: var(--ink);
+}
+.cp-bar { display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: 2px var(--sp-2); padding: 4px 6px; border-bottom: 1px solid var(--line); }
+.cp-types { display: flex; gap: 2px; }
+.cp-type {
+  display: grid; place-items: center; width: 26px; height: 24px; padding: 0; border: 1px solid transparent; border-radius: var(--radius-sm);
+  background: none; color: var(--ink-2); cursor: pointer;
+}
+.cp-type:hover { background: var(--surface-2); color: var(--ink); }
+.cp-type.is-on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.cp-type:disabled { color: var(--muted); cursor: default; }
+.cp-type:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.cp-acts { display: flex; gap: 2px; margin-left: auto; }
+
+.cp-body { display: flex; flex: 1 1 0; flex-direction: column; min-height: 0; }
+.cp-wells { display: flex; flex: none; flex-direction: column; gap: 4px; padding: 6px; border-bottom: 1px solid var(--line); }
+.cp-well { display: flex; align-items: flex-start; gap: 6px; min-width: 0; }
+.cp-well-name { flex: 0 0 30px; color: var(--muted); font-size: var(--fs-xs); font-weight: 600; line-height: 24px; }
+.cp-well-body { display: flex; flex: 1 1 0; flex-direction: column; gap: 4px; min-width: 0; }
+.cp-line { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.cp-grow { flex: 1 1 0; min-width: 0; }
+.cp-agg { flex: 0 0 92px; width: 92px; min-width: 0; }
+
+.cp-view { position: relative; display: flex; flex: 1 1 0; flex-direction: column; min-width: 0; min-height: 0; }
+.cp-title { flex: none; padding: 6px var(--sp-2) 0; overflow: hidden; font-size: var(--fs-sm); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.cp-stage { flex: 1 1 0; min-height: 120px; padding: 6px var(--sp-2); overflow: auto; transition: opacity 120ms; }
+.cp-stage.is-stale { opacity: 0.55; }
+.cp-note { margin: 0; color: var(--muted); font-size: var(--fs-sm); }
+.cp-limit { flex: none; padding: 2px 6px; color: var(--muted); font-size: var(--fs-sm); }  /* a limit cut what the chart shows */
+.cp-mark { display: flex; flex: none; align-items: center; gap: 6px; padding: 4px 6px; border-top: 1px solid var(--line); background: var(--accent-soft); }
+.cp-mark-name { flex: 1 1 0; min-width: 0; overflow: hidden; font-size: var(--fs-sm); text-overflow: ellipsis; white-space: nowrap; }
+.cp-data { display: flex; flex: none; flex-direction: column; min-height: 0; }
+.cp-data-bar { display: flex; flex: none; align-items: center; justify-content: space-between; padding: 2px 6px; }
+.cp-count { color: var(--muted); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
+.cp-grid { flex: 1 1 0; min-height: 0; overflow: auto; border-top: 1px solid var(--line); }
+.cp-grid:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+
+.cp-pop { width: 248px; }
+.cp-options { display: flex; flex-direction: column; gap: 6px; padding: var(--sp-2); }
+.cp-opt { display: grid; grid-template-columns: 76px minmax(0, 1fr); align-items: center; gap: 6px; }
+.cp-opt > span { color: var(--ink-2); font-size: var(--fs-sm); }
+
+@container (min-width: 600px) {
+  .cp-body { flex-direction: row; }
+  .cp-wells { flex: 0 0 280px; border-right: 1px solid var(--line); border-bottom: 0; overflow-y: auto; }
+}

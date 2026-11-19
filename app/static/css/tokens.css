@@ -1,0 +1,79 @@
+/* Auger design tokens. Light is the default; dark follows the OS unless the user picks a theme
+   (data-theme on <html>). Chart colours are the validated palette in docs/SPEC.md section 11.3:
+   categorical colours are used in this fixed order and never recycled past 8.
+   The accent is a petrol teal (OKLCH hue 205): series 1 and the sequential ramp are that hue too. As text it reads
+   4.5:1 or more on --page and --surface in both themes (light #067a84 = --seq-500, dark #0d9ca8), so it may colour words.
+   Shape: what is pressed is round (--radius-ctl), what is typed in is --radius, surfaces are --radius-lg,
+   a node of the graph is a capsule (--node-radius) with a round port (css/look.css). */
+:root {
+  color-scheme: light;
+  --page: #f9f9f7;
+  --surface: #fcfcfb;
+  --surface-2: #f0efec;
+  --surface-3: #e7e6e1;
+  --ink: #0b0b0b;
+  --ink-2: #52514e;
+  --muted: #898781;
+  --line: #e1e0d9;
+  --line-strong: #c3c2b7;
+  --axis: #c3c2b7;
+  --accent: #067a84;
+  --accent-ink: #ffffff;
+  --accent-soft: #e0f3f5;
+  --focus: #067a84;
+  --deemph: #c3c2b7;
+  --series-1: #068b96; --series-2: #eb6834; --series-3: #1baf7a; --series-4: #eda100;
+  --series-5: #e87ba4; --series-6: #008300; --series-7: #6250d6; --series-8: #e34948;
+  --seq-100: #c4f0f5; --seq-150: #a5e5ec; --seq-200: #82d9e3; --seq-250: #60ccd7; --seq-300: #38bdcb;
+  --seq-350: #08aebc; --seq-400: #0d9ca8; --seq-450: #068b96; --seq-500: #067a84; --seq-550: #016972;
+  --seq-600: #025961; --seq-650: #004a51; --seq-700: #033c41;
+  --div-neg: #e34948; --div-mid: #f0efec; --div-pos: #068b96;
+  --good: #0ca30c; --warn: #fab219; --serious: #ec835a; --critical: #d03b3b;
+  --good-ink: #006300; --critical-ink: #a82a2a; --warn-ink: #7a5200;
+  --good-soft: #e6f5e6; --warn-soft: #fff4d6; --critical-soft: #fbe9e9;
+  --shadow: 0 1px 2px rgba(11, 11, 11, 0.06), 0 4px 16px rgba(11, 11, 11, 0.08);
+  --ring: rgba(11, 11, 11, 0.10);
+
+  --font: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --fs-xs: 11px; --fs-sm: 12px; --fs: 13px; --fs-md: 14px; --fs-lg: 16px; --fs-xl: 20px; --fs-2xl: 28px;
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px;
+  --radius: 6px; --radius-sm: 4px; --radius-lg: 10px; --radius-ctl: 999px; --node-radius: 14px;
+  --row: 28px;            /* dense row / control height */
+  --topbar: 44px; --statusbar: 26px;
+  --z-pop: 50; --z-dialog: 80; --z-toast: 90;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface: #1a1a19; --surface-2: #262624; --surface-3: #30302d;
+    --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+    --line: #2c2c2a; --line-strong: #44443f; --axis: #383835;
+    --accent: #0d9ca8; --accent-ink: #ffffff; --accent-soft: #0f2a2d; --focus: #38bdcb;
+    --deemph: #52514e;
+    --series-1: #0d9ca8; --series-2: #d95926; --series-3: #199e70; --series-4: #c98500;
+    --series-5: #d55181; --series-6: #0ca30c; --series-7: #9085e9; --series-8: #e66767;
+    --div-neg: #e66767; --div-mid: #383835; --div-pos: #0d9ca8;
+    --good-ink: #0ca30c; --critical-ink: #e66767; --warn-ink: #fab219;
+    --good-soft: #10260f; --warn-soft: #2e2408; --critical-soft: #2e1414;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 20px rgba(0, 0, 0, 0.5);
+    --ring: rgba(255, 255, 255, 0.10);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0d0d0d; --surface: #1a1a19; --surface-2: #262624; --surface-3: #30302d;
+  --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+  --line: #2c2c2a; --line-strong: #44443f; --axis: #383835;
+  --accent: #0d9ca8; --accent-ink: #ffffff; --accent-soft: #0f2a2d; --focus: #38bdcb;
+  --deemph: #52514e;
+  --series-1: #0d9ca8; --series-2: #d95926; --series-3: #199e70; --series-4: #c98500;
+  --series-5: #d55181; --series-6: #0ca30c; --series-7: #9085e9; --series-8: #e66767;
+  --div-neg: #e66767; --div-mid: #383835; --div-pos: #0d9ca8;
+  --good-ink: #0ca30c; --critical-ink: #e66767; --warn-ink: #fab219;
+  --good-soft: #10260f; --warn-soft: #2e2408; --critical-soft: #2e1414;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 20px rgba(0, 0, 0, 0.5);
+  --ring: rgba(255, 255, 255, 0.10);
+}

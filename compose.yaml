@@ -1,0 +1,28 @@
+# Auger: `./auger up` (or `docker compose up -d --build`), then http://localhost:8321
+name: auger
+
+services:
+  auger:
+    build: .
+    image: auger:local
+    container_name: auger
+    user: "${AUGER_UID:-10001}:${AUGER_GID:-10001}"   # the launcher passes your own user, so the files in the data folder are yours
+    ports:
+      - "127.0.0.1:${AUGER_PORT:-8321}:8321"   # this Mac only; nothing is exposed to the network
+    volumes:
+      - ${AUGER_DATA:-${CROSSDOCK_DATA:-./data}}:/data   # EDAs live in this folder on the Mac; it outlives the container and the image
+                                                       # (CROSSDOCK_DATA: the setting's name before the rename)
+    # The container's memory and CPUs: ./auger up sets them from AUGER_CONTAINER_MEMORY / AUGER_CONTAINER_CPUS, or from
+    # the size of the Colima VM (docs/SETTINGS.md "Container"); 0 is no limit.
+    mem_limit: ${AUGER_CONTAINER_MEMORY:-0}
+    cpus: ${AUGER_CONTAINER_CPUS:-0}
+    # Every other setting comes from the settings file (auger.env; auger.env.example lists them). ./auger up hands
+    # compose a copy of it with the shell's AUGER_* variables on top (AUGER_ENV_FILE); without the file, the defaults.
+    env_file:
+      - path: ${AUGER_ENV_FILE:-auger.env}
+        required: false
+    environment:   # these win over the settings file: the container's own folder and port
+      AUGER_DATA: /data
+      AUGER_PORT: "8321"
+    restart: unless-stopped
+    stop_grace_period: 10s

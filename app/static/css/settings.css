@@ -1,0 +1,11 @@
+/* Settings (agent settings, SPEC 44): the read-only table the gear of the start page opens (js/views/settings-view.js). */
+.settings-scroll { max-height: min(70vh, 640px); overflow: auto; border: 1px solid var(--line); border-radius: var(--radius); }
+.settings-table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+.settings-table th, .settings-table td { padding: 3px var(--sp-2); text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.settings-table thead th { position: sticky; top: 0; z-index: 1; background: var(--surface-2); color: var(--ink-2); font-weight: 600; }
+.settings-table tbody th { font-family: var(--mono); font-weight: 400; color: var(--ink); }
+.settings-table td { color: var(--ink-2); }
+.settings-table td:nth-child(2), .settings-table td:nth-child(4) { white-space: normal; overflow-wrap: anywhere; min-width: 6em; max-width: 22em; }
+.settings-table td.settings-value { color: var(--ink); }
+.settings-table tr.settings-set td.settings-value { font-weight: 600; }
+.settings-table tbody tr:last-child th, .settings-table tbody tr:last-child td { border-bottom: 0; }

@@ -1,0 +1,213 @@
+/* The workspace of a case. Colours come from tokens.css only.
+   dv-  the frame (js/views/data/index.js), the line above the view (toolbar.js), the add menu (add-menu.js)
+        and the list of tables (tables-pane.js).
+   dt-  the table preview (preview.js, menus.js); dv-report is index.js's.
+   The step form and the column facts are styled in data-panel.css (dp-), the sheets in data-sheets.css (ds-). */
+
+/* ---- frame ---- */
+.dv { display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; background: var(--page); }
+.dv-bar {
+  display: flex; flex: none; align-items: center; gap: 2px; min-width: 0; height: 36px; padding: 0 var(--sp-2);
+  border-bottom: 1px solid var(--line); background: var(--surface); overflow: hidden; container-type: inline-size;
+}
+.dv-bar > .ui-btn { flex: none; }
+.dv-bar-fill { flex: 1 1 0; min-width: 0; }
+/* in a narrow window the key hints go first, then the icons */
+@container (max-width: 760px) { .dv-bar > .ui-btn .ui-kbd { display: none; } }
+@container (max-width: 640px) { .dv-bar > .ui-btn:not(.ui-btn-icon) > .ui-icon { display: none; } }
+
+/* ---- the add menu (add-menu.js): a box to type in over the list, in columns ---- */
+.ui-popover.dv-ops { width: min(860px, calc(100vw - 16px)); max-width: none; max-height: calc(100vh - 16px); padding: var(--sp-2); overflow: hidden; }
+/* the box stays put while the list under it scrolls: every group can be reached whatever room the menu got */
+.ui-popover.dv-ops:popover-open { display: flex; flex-direction: column; }
+.dv-ops-body { display: flex; flex: 1 1 auto; flex-direction: column; gap: var(--sp-2); min-height: 0; }
+.dv-ops-body > .ui-input, .dv-ops-body > .ui-field { flex: none; }
+.dv-ops-list { flex: 1 1 auto; min-height: 0; columns: 5 150px; column-gap: var(--sp-2); overflow-y: auto; overscroll-behavior: contain; }
+.dv-ops-group { break-inside: avoid-column; }
+.dv-ops-group:last-child, .dv-ops-group:nth-child(4) { break-inside: auto; }
+.dv-ops-item {
+  display: flex; align-items: center; gap: 6px; width: 100%; height: 26px; padding: 0 8px; border: 0; border-radius: 5px;
+  background: none; color: var(--ink); font: inherit; text-align: left; white-space: nowrap; cursor: default; break-inside: avoid;
+}
+.dv-ops-item:hover, .dv-ops-item:focus { background: var(--surface-2); outline: none; }
+.dv-ops-item:focus-visible { box-shadow: inset 0 0 0 2px var(--focus); }
+.dv-ops-name { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.dv-ops-item > .ui-icon { flex: none; color: var(--ink-2); }
+.dv-ops-none { padding: 6px 8px; color: var(--ink-2); }
+/* Kit panes (usePane + PaneHandle in index.js): the tables on the left, the preview under or beside the
+   path. The min sizes here are what a drag of a divider leaves for the path. */
+.dv-body { display: flex; flex: 1 1 0; min-height: 0; }
+.dv-main { display: flex; flex-direction: column; min-width: 360px; }
+.dv-path { display: flex; flex-direction: column; min-width: 300px; min-height: 150px; }
+.dv-view-switch { flex: none; margin-left: var(--sp-2); }
+.dv-preview { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; background: var(--surface); }
+.dv-tables { display: flex; flex-direction: column; min-height: 0; background: var(--surface); }
+.dv-tables-top { display: flex; flex: none; align-items: center; gap: 2px; height: 36px; padding: 0 var(--sp-1) 0 var(--sp-2); border-bottom: 1px solid var(--line); }
+.dv-tables-body { position: relative; flex: 1 1 0; min-height: 0; overflow: auto; }
+.dv-list { margin: 0; padding: var(--sp-1); list-style: none; }
+.dv-list-item {
+  display: flex; align-items: baseline; gap: var(--sp-2); width: 100%; min-height: 28px; padding: 4px var(--sp-2);
+  border: 0; border-radius: var(--radius-sm); background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer;
+}
+.dv-list-item:hover { background: var(--surface-2); }
+.dv-list-item:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.dv-list-item.is-selected { background: var(--accent-soft); font-weight: 600; }
+.dv-list-name { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dv-list-size { flex: none; color: var(--ink-2); font-size: var(--fs-sm); font-weight: 400; font-variant-numeric: tabular-nums; }
+.dv-list-item.is-error .dv-list-size { color: var(--critical-ink); }
+.dv-list-label { padding: var(--sp-2) var(--sp-2) 2px; color: var(--muted); font-size: var(--fs-xs); font-weight: 600; }
+.dv-footer {
+  display: flex; flex: none; align-items: center; gap: var(--sp-3); height: var(--row); padding: 0 var(--sp-3);
+  border-top: 1px solid var(--line); background: var(--surface); color: var(--ink-2);
+  font-size: var(--fs-sm); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden;
+}
+.dv-footer b { color: var(--ink); font-weight: 600; }
+.dv-empty { display: grid; flex: 1; place-items: center; padding: var(--sp-5); }
+
+/* The graph of the Flow view, its nodes and the editor beside it are styled in flow.css (fg-, fe-, pb-, pp-). */
+
+/* ---- files that were not read (index.js) ---- */
+.dv-report { margin: 0 0 var(--sp-4); padding-left: 18px; line-height: 1.5; overflow-wrap: anywhere; }
+.dv-report li + li { margin-top: var(--sp-1); }
+
+/* ---- the line above the path: the table's name ---- */
+.dt-name {
+  display: inline-flex; flex: 0 1 auto; min-width: 48px; max-width: 60%; height: 24px; margin-left: -1px; padding: 0 5px;
+  align-items: center; border: 0; border-radius: var(--radius-sm); background: none;
+  color: var(--ink); font: inherit; font-size: var(--fs-md); font-weight: 600; cursor: text;
+}
+.dt-name:hover { background: var(--surface-2); }
+.dt-name:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.dt-rename { flex: 0 1 240px; font-weight: 600; }
+
+/* ---- the table preview ---- */
+/* in a narrow preview the tools take a second line instead of running off the edge */
+.dt-head {
+  display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: 4px var(--sp-2); min-height: 36px; padding: 4px var(--sp-2) 4px var(--sp-3);
+  color: var(--ink-2); white-space: nowrap;
+}
+.dt-head > .ui-btn, .dt-head > .ui-seg { flex: none; }
+.dt-at { flex: 0 1 auto; min-width: 0; overflow: hidden; color: var(--ink); font-weight: 600; text-overflow: ellipsis; }
+.dt-readonly { flex: none; color: var(--ink-2); font-size: var(--fs-sm); }
+.dt-split { display: flex; flex: 1 1 0; min-height: 0; border-top: 1px solid var(--line); }
+.dt-facts { min-height: 0; overflow: auto; }
+.dt-tools-fill { flex: 1 1 0; min-width: 0; }
+.dt-size { flex: none; font-variant-numeric: tabular-nums; }
+.dt-search { flex: 0 1 180px; min-width: 110px; }
+.dt-showing {
+  display: flex; flex: 1 1 240px; align-items: center; gap: var(--sp-2); min-width: 0; height: 28px; padding: 0 2px 0 var(--sp-2);
+  border-radius: var(--radius); background: var(--accent-soft); color: var(--ink); white-space: nowrap;
+}
+.dt-showing > .ui-icon { flex: none; color: var(--accent); }
+.dt-showing > .ui-btn { flex: none; }
+.dt-showing-text { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.dt-showing-text b { font-weight: 600; }
+.dt-showing-words { color: var(--ink-2); }
+.dt-ticked {
+  display: flex; flex: none; align-items: center; gap: var(--sp-2); height: 28px; padding: 0 2px 0 var(--sp-2);
+  border-radius: var(--radius); background: var(--accent-soft); white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+.dt-ticked b { font-weight: 600; }
+.dt-body { position: relative; min-width: 200px; }
+.dt-body.is-stale .cd-head { opacity: 0.6; }
+.dt-body > .ui-empty { height: 100%; }
+.dt-grid { height: 100%; }
+.dt-clean { max-height: min(560px, 80vh); }
+
+/* ---- footer: the selected column's numbers ---- */
+.dt-foot-col { display: inline-flex; align-items: baseline; gap: var(--sp-3); min-width: 0; padding-left: var(--sp-3); border-left: 1px solid var(--line); }
+.dt-foot-name { overflow: hidden; text-overflow: ellipsis; color: var(--ink); font-weight: 600; }
+.dt-foot-part { flex: none; }
+
+/* ---- the grid's tick boxes and ticked rows (grid.js) ---- */
+.dt-grid .ag-cell.cd-tick { display: grid; place-items: center; padding: 0; cursor: pointer; }
+.cd-tick-box { width: 14px; height: 14px; border: 1px solid var(--line-strong); border-radius: 3px; background: var(--surface); }
+.cd-tick.cd-ticked .cd-tick-box {
+  border-color: var(--accent);
+  background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M3 7.2l2.6 2.6L11 4.4' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 12px no-repeat;
+}
+.dt-grid .ag-cell.cd-ticked { background: var(--accent-soft); }
+
+/* ---- the display boards (board-histogram.js, board-pivot.js, board-stats.js, board-table.js; shared parts in
+   board-parts.js): bd- what they share, bh- histogram, bp- pivot, bs- stats, bt- table ---- */
+.bd { position: relative; display: flex; flex-direction: column; min-width: 0; container-type: inline-size; background: var(--surface); color: var(--ink); }
+.bd-bar { display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: 4px var(--sp-2); min-height: 32px; padding: 4px 6px; border-bottom: 1px solid var(--line); }
+.bd-col { flex: 0 1 220px; min-width: 120px; }
+.bd-cols { flex: 1 1 220px; min-width: 160px; }
+.bd-opt { display: flex; flex: none; align-items: center; gap: 4px; color: var(--ink-2); font-size: var(--fs-sm); }
+.bd-opt .ui-input { width: 72px; }
+.bd-fill { flex: 1 1 0; }
+.bd-count { margin-left: auto; color: var(--muted); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bd-bar > .bd-count:first-child { margin-left: 0; }
+.bd-stage { flex: 1 1 0; min-height: 0; overflow: auto; transition: opacity 120ms; }
+.bd-stage.is-stale { opacity: 0.55; }
+.bd-stage:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.bd-note { margin: 0; padding: var(--sp-2); color: var(--muted); font-size: var(--fs-sm); }
+.bd-mark { display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: 6px; padding: 4px 6px; border-top: 1px solid var(--line); background: var(--accent-soft); }
+.bd-mark-name { flex: 1 1 0; min-width: 0; overflow: hidden; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap; }
+
+.bd-table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+.bd-table th, .bd-table td { padding: 3px 8px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; color: var(--ink); font-weight: 400; }
+.bd-table thead th { position: sticky; top: 0; z-index: 1; background: var(--surface); color: var(--ink-2); font-weight: 600; box-shadow: inset 0 -1px 0 var(--line); }
+.bd-table tbody th { max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
+.bd-table .bd-num { text-align: right; }
+.bd-table .bd-blank { color: var(--muted); }
+.bd-table .is-picked, .bd-table tr.is-picked > * { background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.bd-table tr.is-picked > * { box-shadow: none; }
+
+.bh-bars { display: flex; min-height: 100%; padding: 6px var(--sp-2); }
+.bh-bar { display: flex; min-width: 0; padding: 0; border: 0; border-radius: var(--radius-sm); background: none; color: var(--ink); font: inherit; font-size: var(--fs-xs); font-variant-numeric: tabular-nums; cursor: pointer; user-select: none; }
+.bh-bar:hover { background: var(--surface-2); }
+.bh-bar:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.bh-bar.is-picked { background: var(--accent-soft); }
+.bh-fill { display: block; border-radius: 2px; background: var(--series-1); }
+.bh-bars:has(.is-picked) .bh-bar:not(.is-picked) .bh-fill { background: var(--deemph); }
+.bh-bar.is-blank .bh-fill { background: var(--muted); }
+.bh-label { overflow: hidden; color: var(--ink-2); text-overflow: ellipsis; white-space: nowrap; }
+.bh-n { color: var(--ink-2); white-space: nowrap; }
+.bh-standing { align-items: stretch; gap: 2px; height: 100%; }
+.bh-standing .bh-bar { flex: 1 1 0; flex-direction: column-reverse; align-items: stretch; gap: 2px; padding: 2px 1px; text-align: center; }
+.bh-standing .bh-track { display: flex; flex: 1 1 0; align-items: flex-end; min-height: 24px; }
+.bh-standing .bh-fill { width: 100%; min-height: 1px; }
+.bh-lying { flex-direction: column; gap: 1px; }
+.bh-lying .bh-bar { flex: none; align-items: center; gap: var(--sp-2); height: 22px; padding: 0 4px; text-align: left; }
+.bh-lying .bh-label { flex: 0 0 34%; max-width: 240px; font-size: var(--fs-sm); color: var(--ink); }
+.bh-lying .bh-track { flex: 1 1 0; height: 12px; }
+.bh-lying .bh-fill { height: 100%; min-width: 1px; }
+.bh-lying .bh-n { flex: 0 0 64px; text-align: right; }
+.bh-merge { display: flex; align-items: center; gap: 4px; }
+.bh-merge .ui-input { width: 180px; }
+
+.bp-body { display: flex; flex: 1 1 0; flex-direction: column; min-height: 0; }
+.bp-wells { display: flex; flex: none; flex-direction: column; gap: 4px; max-height: 45%; padding: 6px; border-bottom: 1px solid var(--line); overflow-y: auto; }
+.bp-well { display: flex; align-items: flex-start; gap: 6px; min-width: 0; }
+.bp-well > .ui-input, .bp-well > .ui-combobox { flex: 1 1 0; min-width: 0; }
+.bp-well-name { flex: 0 0 44px; color: var(--muted); font-size: var(--fs-xs); font-weight: 600; line-height: 24px; }
+.bp-values { display: flex; flex: 1 1 0; flex-direction: column; gap: 4px; min-width: 0; }
+.bp-line { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.bp-agg { flex: 0 0 104px; width: 104px; min-width: 0; }
+.bp-grow { flex: 1 1 0; min-width: 0; }
+.bp-view { display: flex; flex: 1 1 0; flex-direction: column; min-width: 0; min-height: 0; }
+.bp-head > button { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.bp-head > button:hover { color: var(--ink); text-decoration: underline; }
+.bp-head > button:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.bp-head.is-sorted { color: var(--ink); }
+.bp-cell { cursor: pointer; }
+.bp-cell:hover { box-shadow: inset 0 0 0 1px var(--line-strong); }
+.bp-grid tr.is-total > * { border-top: 1px solid var(--line-strong); font-weight: 600; }
+@container (min-width: 600px) {
+  .bp-body { flex-direction: row; }
+  .bp-wells { flex: 0 0 260px; max-height: none; border-right: 1px solid var(--line); border-bottom: 0; }
+}
+
+.bs-row { cursor: pointer; }
+.bs-row:hover > * { background: var(--surface-2); }
+.bs-name { padding: 0; border: 0; background: none; color: var(--accent); font: inherit; cursor: pointer; }
+.bs-name:hover { text-decoration: underline; }
+.bs-name:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.bt-cell { cursor: pointer; }
+.bt-cell:hover { box-shadow: inset 0 0 0 1px var(--line-strong); }
+
+/* ---- a table made at a place of the pipeline (table-form.js) ---- */
+.tf-facts { position: relative; display: flex; flex-wrap: wrap; gap: var(--sp-3); min-height: 20px; color: var(--ink-2); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+.tf-fact > b { color: var(--ink); }

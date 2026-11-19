@@ -1,0 +1,75 @@
+/* Several things at once (agent crud, SPEC 38): the bar of ticked rows, the select-all box, the confirm that
+   lists what goes, and the start page's lists (check boxes, sortable heads, search, Deleted). */
+
+/* ---- the bar over a list while rows are ticked (ui/bulk.js BulkBar) ---- */
+.crud-bar {
+  display: inline-flex; align-items: center; gap: var(--sp-1); min-height: 28px; padding: 0 2px 0 var(--sp-2);
+  border: 1px solid var(--accent); border-radius: var(--radius-ctl); background: var(--accent-soft); color: var(--ink);
+}
+.crud-bar .ui-btn-danger:not(:hover, :active) { border-color: transparent; background: transparent; }
+.crud-count { padding-right: var(--sp-1); font-size: var(--fs-sm); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.crud-all { min-height: 0; }
+
+/* ---- the confirm (ui/bulk.js ConfirmMany) ---- */
+.crud-names { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.crud-name { font-weight: 600; }
+.crud-more { font-variant-numeric: tabular-nums; }
+
+/* ---- the start page (views/home-list.js) ---- */
+.home-tools { display: flex; align-items: center; gap: var(--sp-2); min-height: 30px; }
+.home-tools .home-search { flex: 1; max-width: 320px; }
+.home-tools .crud-bar { margin-left: auto; }
+.home-row { grid-template-columns: 18px minmax(0, 1fr) 72px 96px 150px var(--row); }
+.home-row .ui-check, .home-row .home-acts { position: relative; z-index: 1; }
+.home-row .ui-check { justify-content: center; min-height: 0; }
+.home-row.is-picked, .home-row.is-picked:hover { background: var(--accent-soft); }
+.home-cols > span { min-width: 0; }
+.home-sort {
+  display: inline-flex; align-items: center; gap: 4px; max-width: 100%; padding: 0; border: 0; background: none; color: inherit;
+  font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer;
+}
+.home-sort:hover, .home-sort.is-on { color: var(--ink); }
+.home-sort:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--radius-sm); }
+.home-num .home-sort { flex-direction: row-reverse; }
+.home-num:has(.home-sort) { text-align: right; }
+.home-nomatch { grid-template-columns: 1fr; padding-left: calc(var(--sp-3) + 18px + var(--sp-3)); }
+.home-acts { display: inline-flex; justify-content: flex-end; gap: 2px; }
+
+.home-deleted { display: flex; flex-direction: column; gap: var(--sp-2); }
+.home-deleted-top { display: flex; align-items: center; gap: var(--sp-2); min-height: 30px; }
+.home-deleted-top .crud-bar { margin-left: auto; }
+.home-deleted-head {
+  display: inline-flex; align-items: center; gap: var(--sp-1); padding: 2px var(--sp-1); border: 0; border-radius: var(--radius-sm);
+  background: none; color: var(--ink-2); font: inherit; font-weight: 600; cursor: pointer;
+}
+.home-deleted-head:hover { color: var(--ink); background: var(--surface-2); }
+.home-deleted-head:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.home-deleted-n {
+  min-width: 18px; padding: 0 5px; border-radius: 9px; background: var(--surface-3); color: var(--ink-2);
+  font-size: var(--fs-xs); font-variant-numeric: tabular-nums; text-align: center;
+}
+.home-trash .home-name { color: var(--ink-2); }
+.home-trash .home-row { grid-template-columns: 18px minmax(0, 1fr) 72px 96px 150px calc(2 * var(--row)); }
+
+/* ---- the list of tables (views/data/table-ticks.js) ---- */
+.dv-tables-top .crud-all { margin-right: var(--sp-1); }
+.dv-tables-top .crud-bar { flex: 1; min-width: 0; gap: 0; padding-left: var(--sp-1); }
+.dv-tables-top .crud-bar .crud-count { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.dv-list-row { position: relative; }
+/* the box sits where the kind's icon is (8 px in, one step of 12 px per level), over the first line */
+.dv-list-tick { position: absolute; top: 4px; left: calc(var(--sp-2) + var(--indent, 0px) - 1px); z-index: 1; min-height: 20px; visibility: hidden; }
+.dv-list-row:hover > .dv-list-tick, .dv-list-tick:focus-within, .dv-list.is-ticking .dv-list-tick { visibility: visible; }
+.dv-list-row:hover > .dv-list-item .dv-list-icon, .dv-list.is-ticking .dv-list-icon { visibility: hidden; }
+.dv-list-row.is-picked > .dv-list-item:not(.is-selected) { background: color-mix(in srgb, var(--accent-soft) 60%, transparent); }
+
+/* ---- the graph while nodes are picked (views/data/node-ticks.js) ---- */
+.crud-graph-bar { position: absolute; top: var(--sp-2); left: 50%; z-index: 3; transform: translateX(-50%); box-shadow: var(--shadow); }
+
+/* ---- the lists of the Values and Saved formulas dialogs (views/data/tool-ticks.js) ---- */
+.crud-tools { display: flex; align-items: center; gap: var(--sp-2); min-height: 30px; margin-bottom: var(--sp-1); padding-left: 2px; }
+.crud-tools .crud-bar { margin-left: auto; }
+.nv-table .crud-tick { width: 18px; padding-right: 0; vertical-align: middle; }
+.nv-table .crud-tick .ui-check { min-height: 0; }
+.nv-row.is-picked > td, .nv-row.is-picked > th, .sf-row.is-picked { background: var(--accent-soft); }
+.sf-list.crud-ticked .sf-row { grid-template-columns: 18px minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 0.8fr) auto auto auto; }
+.sf-row .crud-tick { min-height: 0; justify-content: center; }

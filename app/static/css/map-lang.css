@@ -1,0 +1,20 @@
+/* The Map view's two languages (js/views/data/map.js, code-lang.js): the switch "pandas | SQL" in the Map bar, the
+   badge of a cell the user wrote in a language of its own, and the colour of a quoted name in SQL.
+   The rest of a cell and of the editor is map.css's. */
+
+:root {
+  --tk-q: #24598f;     /* quoted names in SQL   6.5 : 1 on --code-bg */
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --tk-q: #8cc4ea; }
+}
+:root[data-theme="dark"] { --tk-q: #8cc4ea; }
+
+.tk-q { color: var(--tk-q); }
+
+/* the switch sits with the downloads, bottom right of the canvas */
+.mp-bar .mp-lang { flex: none; background: var(--surface); }
+
+/* the badge: the language of code the user wrote; filled when the switch shows the other language */
+.mc-lang { font-family: var(--mono); letter-spacing: 0; }
+.mc-lang.is-other { background: var(--accent); color: var(--accent-ink); }

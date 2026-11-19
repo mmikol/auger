@@ -1,0 +1,85 @@
+/* The layout switch and the Vertical layout (js/views/data/layout.js, flow-column.js; Map's column in map.js).
+   Colours and shapes come from tokens.css; look.css (loaded last) may refine them.
+   .fg[data-dir="down"]   the canvas of a graph placed top to bottom (graph.js dir): links leave the middle of the
+                          bottom of a node, a short graph stands at the top
+   fv-   the column of Flow: its cards, a view's body and grip, a form inline, the chips of tables read and made */
+
+/* ---- the switch in the bar: two icons ---- */
+.dv-layout-switch .ui-seg-item { min-width: 28px; padding-inline: 6px; }
+
+/* ---- a graph placed top to bottom ---- */
+.fg[data-dir="down"] .fg-size { align-items: flex-start; justify-content: center; }
+.fg[data-dir="down"] .fg-node::after,
+.fg[data-dir="down"].mp-graph .fg-node::after { top: auto; right: auto; bottom: -5px; left: calc(50% - 4.5px); }
+.fg[data-dir="down"] .fg-node:not(.has-next).pp-end::after { display: none; }
+
+/* ---- a card of the column (CARD = 62 px for its head and line, flow-column.js) ---- */
+.fv-card.fg-node {
+  justify-content: flex-start; gap: 0; padding: 8px 10px 8px 12px; border-radius: var(--card-radius, 12px);
+}
+.fv-card .pb-head { height: 24px; }
+.fv-card .pb-line { height: 20px; }
+.fv-card .pb-tools { gap: 2px; }
+/* the tools that act on the card show on the card that is pointed at or selected */
+.fv-card .fv-more { opacity: 0; transition: opacity 0.12s; }
+.fv-card:hover .fv-more, .fv-card.is-selected .fv-more, .fv-card:focus-within .fv-more { opacity: 1; }
+.fv-card .fv-more:disabled { display: none; }   /* Move earlier on the first card, Move later on the last: no gap */
+.fv-card.is-editing { border-color: var(--accent); }
+.fv-card.is-editing.is-selected { box-shadow: 0 0 0 1px var(--accent); }
+.fv-card.fg-ghost { background: var(--surface); }
+.fv-card.is-picked { box-shadow: 0 0 0 2px var(--accent-soft), 0 0 0 1px var(--accent); }
+
+/* a view's body, inline, and the grip that drags its height */
+.fv-body {
+  position: relative; box-sizing: border-box; margin-top: 8px; overflow: hidden; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--surface); cursor: auto; user-select: text; -webkit-user-select: text;
+}
+.fv-body > .bd, .fv-body > .cp { height: 100%; }
+.fv-grip {
+  position: relative; height: 14px; margin: 0 -10px -8px -12px; cursor: ns-resize; touch-action: none; outline: none;
+}
+.fv-grip::before {
+  content: ""; position: absolute; left: 50%; top: 5px; width: 32px; height: 4px; margin-left: -16px; border-radius: 2px; background: var(--line-strong);
+}
+.fv-grip:hover::before, .fv-grip:focus-visible::before { background: var(--accent); }
+.fv-grip:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; border-radius: 4px; }
+
+/* a form inline, under the card's line */
+.fv-form {
+  margin: 8px -10px -8px -12px; padding: 0 0 0; border-top: 1px solid var(--line); background: var(--surface);
+  border-radius: 0 0 var(--card-radius, 12px) var(--card-radius, 12px); cursor: auto; user-select: text; -webkit-user-select: text;
+}
+.fv-form .dp-form { box-sizing: border-box; max-width: none; }
+.fv-form .dp-form-foot { border-top: 1px solid var(--line); }
+
+/* ---- chips: the tables a card reads and the tables made from it ---- */
+.fv-chips { display: flex; align-items: center; gap: 4px; min-width: 0; height: 24px; margin-top: 6px; overflow: hidden; white-space: nowrap; }
+.fv-chips-label { flex: none; margin-right: 2px; color: var(--muted); font-size: var(--fs-xs); }
+.fv-chip {
+  display: inline-flex; flex: 0 1 auto; align-items: center; gap: 4px; min-width: 0; max-width: 260px; height: 22px; padding: 0 8px;
+  border: 1px dashed var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--ink); font: inherit;
+  font-size: var(--fs-sm); cursor: pointer;
+}
+.fv-chip:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+.fv-chip:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.fv-chip:disabled { color: var(--muted); cursor: default; }
+.fv-chip.is-broken { border-color: var(--critical); }
+.fv-chip > .ui-icon { flex: none; color: var(--ink-2); }
+.fv-chip-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.fv-chip-size { flex: none; color: var(--muted); font-family: var(--mono); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
+
+/* a row of chips beside a Map cell (layout.js withChips): above it the tables read, under it the tables made */
+.fv-chip-row { position: absolute; left: 0; top: 0; box-sizing: border-box; display: flex; align-items: flex-end; padding: 0 2px; list-style: none; }
+.fv-chip-row > .fv-chips { margin-top: 0; }
+.fv-chip-row + .fg-node, .fg-node + .fv-chip-row { z-index: 0; }
+
+/* ---- the zoom tools of a graph placed top to bottom stand upright at the bottom left, in the room the column leaves
+   free on its left (layout-logic.js PAD: 56 px = 8 + 40 + 8), so a card never runs under them ---- */
+.fg[data-dir="down"] .fg-tools { flex-direction: column; width: 40px; box-sizing: border-box; }
+.fg[data-dir="down"] .fg-tool { width: 100%; padding: 0; }
+.fg[data-dir="down"] .fg-zoom { min-width: 0; font-size: var(--fs-xs); }
+
+/* ---- Map in the Vertical layout: its bar (language, downloads; map.js .mp-bar) is a strip above the column of cells,
+   right-aligned, instead of standing over the cells at the bottom right ---- */
+.mp:has(> .fg[data-dir="down"]) { flex-direction: column; }
+.mp:has(> .fg[data-dir="down"]) > .mp-bar { position: static; flex: none; justify-content: flex-end; padding: 6px var(--sp-3) 0; }

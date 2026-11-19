@@ -1,0 +1,99 @@
+/* The tools around operations: the formula box and its function list (functions.js), named values (values.js),
+   saved formulas (formulas.js), the Checks and Note boards (board-checks.js, board-note.js), picked boards
+   (clipboard.js) and saved steps (saved-steps.js). Tokens only: light and dark come from tokens.css. */
+
+/* ---- the formula box ---- */
+.fx { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.fx > .ui-textarea { width: 100%; }
+.fx-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; margin-left: -6px; }
+.ui-popover.fx-pop { width: min(560px, calc(100vw - 16px)); max-width: none; max-height: min(440px, calc(100vh - 16px)); padding: var(--sp-2); overflow: hidden; }
+/* A fixed height: the popover is placed once, before the list has arrived. */
+.fx-body { display: flex; flex-direction: column; gap: var(--sp-2); height: min(400px, calc(100vh - 48px)); }
+.fx-list { flex: 1 1 0; min-height: 0; overflow-y: auto; }
+.fx-item {
+  display: grid; grid-template-columns: minmax(96px, 150px) minmax(0, 1fr) auto; align-items: center; gap: var(--sp-2); width: 100%; min-height: 26px;
+  padding: 2px 8px; border: 0; border-radius: 5px; background: none; color: var(--ink); font: inherit; text-align: left; white-space: nowrap; cursor: default;
+}
+.fx-item:hover, .fx-item:focus { background: var(--surface-2); outline: none; }
+.fx-item:focus-visible { box-shadow: inset 0 0 0 2px var(--focus); }
+.fx-words { overflow: hidden; text-overflow: ellipsis; }
+.fx-example { min-width: 0; overflow: hidden; color: var(--ink-2); font-family: var(--mono); font-size: var(--fs-xs); text-overflow: ellipsis; }
+.fx-result { max-width: 150px; overflow: hidden; color: var(--muted); font-family: var(--mono); font-size: var(--fs-xs); text-overflow: ellipsis; }
+@media (max-width: 520px) { .fx-item { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .fx-result { display: none; } }
+
+/* ---- named values ---- */
+.nv-chip { align-self: flex-start; max-width: 100%; font-family: var(--mono); }
+.dp-line > .nv-chip { flex: 0 1 auto; min-width: 0; }
+.nv-table { margin-bottom: var(--sp-3); }
+.nv-table code, .sf-row code { font-family: var(--mono); font-size: var(--fs-sm); }
+.nv-table .nv-shown { max-width: 200px; overflow: hidden; text-overflow: ellipsis; }
+.nv-table .nv-tools { width: 1%; padding-right: 0; text-align: right; }
+.nv-table .nv-tools > .ui-btn { vertical-align: middle; }
+.nv-form, .sf-form { display: flex; flex-direction: column; gap: var(--sp-2); }
+.nv-form-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.nv-form-line > .nv-name { flex: 1 1 120px; min-width: 0; }
+.nv-form-line > .nv-value { flex: 2 1 160px; min-width: 0; }
+.nv-form-line > .ui-btn { flex: none; }
+
+/* ---- saved formulas ---- */
+.sf-list { display: flex; flex-direction: column; margin: 0 0 var(--sp-3); padding: 0; list-style: none; }
+.sf-row { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 0.8fr) auto auto; align-items: center; gap: var(--sp-2); min-height: 30px; border-bottom: 1px solid var(--line); }
+.sf-row > code, .sf-note { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sf-expr, .sf-note { color: var(--ink-2); }
+.sf-note { font-size: var(--fs-sm); }
+.sf-form-line { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: var(--sp-2); }
+.sf-form .ui-input { width: 100%; }
+.sf-form-foot { display: flex; gap: 6px; }
+
+/* ---- the Checks board ---- */
+.ck-count { display: flex; gap: var(--sp-2); }
+.ck-fail { color: var(--critical-ink); }
+.ck-form { max-width: 520px; border-bottom: 1px solid var(--line); }
+.ck-list { margin: 0; padding: 0; list-style: none; font-size: var(--fs); }
+.ck-row { display: flex; align-items: center; gap: var(--sp-2); min-height: 30px; padding: 0 6px 0 var(--sp-2); border-bottom: 1px solid var(--line); }
+.ck-row.is-open { cursor: pointer; }
+.ck-row.is-open:hover { background: var(--surface-2); }
+.ck-row.is-picked, .ck-row.is-picked:hover { background: var(--accent-soft); }
+.ck-mark { flex: none; color: var(--muted); }
+.ck-row.is-pass .ck-mark { color: var(--good-ink); }
+.ck-row.is-fail .ck-mark, .ck-row.is-error .ck-mark { color: var(--critical-ink); }
+.ck-label { flex: 1 1 0; min-width: 0; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: inherit; }
+.ck-label:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.ck-n { flex: none; max-width: 50%; overflow: hidden; color: var(--ink-2); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap; }
+.ck-row.is-pass .ck-n { color: var(--good-ink); }
+.ck-row.is-fail .ck-n, .ck-row.is-error .ck-n { color: var(--critical-ink); font-weight: 600; }
+.ck-tools { display: flex; flex: none; gap: 2px; }
+
+/* ---- the Note board ---- */
+.bd-note-board { background: var(--surface); }
+.bn-text {
+  flex: 1 1 0; width: 100%; min-height: 0; padding: var(--sp-2) var(--sp-3); border: 0; background: none; color: var(--ink);
+  font: inherit; line-height: 1.45; resize: none;
+}
+.bn-text:focus { outline: none; }
+.bn-text:focus-visible { box-shadow: inset 0 0 0 2px var(--focus); }
+.bn-text::placeholder { color: var(--muted); }
+
+/* ---- picked boards ---- */
+.pb.is-picked { border-color: var(--accent); background: var(--accent-soft); }
+.pb.is-picked > .pb-head { background: var(--accent-soft); border-radius: var(--radius); }
+
+/* ---- saved steps ---- */
+.ss-steps { display: flex; flex-direction: column; gap: 2px; max-height: 240px; margin: var(--sp-3) 0 0; padding: 0; overflow: auto; list-style: none; font-size: var(--fs-sm); }
+.ss-step { display: grid; grid-template-columns: 12px minmax(0, 1fr); align-items: baseline; gap: 2px 6px; color: var(--ink); }
+.ss-step > .ui-icon { align-self: center; color: var(--muted); }
+.ss-step[data-ok="true"] > .ui-icon { color: var(--good-ink); }
+.ss-step.is-out > .ui-icon, .ss-error { color: var(--critical-ink); }
+.ss-step.is-out > .ss-sentence { color: var(--muted); text-decoration: line-through; }
+.ss-error { grid-column: 2; }
+.ss-pick { display: flex; align-items: center; gap: 6px; }
+.ss-pick > .ui-select { flex: 1 1 0; min-width: 0; }
+.ss-pick > .ui-select > select { width: 100%; }
+.ss-map { display: flex; flex-direction: column; gap: 4px; margin-top: var(--sp-3); }
+.ss-map-row { display: grid; grid-template-columns: minmax(0, 1fr) 12px minmax(0, 1.3fr); align-items: center; gap: 6px; }
+.ss-map-row > .ui-icon { color: var(--muted); }
+.ss-slot { overflow: hidden; font-family: var(--mono); font-size: var(--fs-sm); text-overflow: ellipsis; white-space: nowrap; }
+.nv-with { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.nv-with > :first-child { flex: 1 1 0; min-width: 0; }
+.nv-with > .ui-btn { flex: none; }
+.dp-line > .nv-with, .dp-cond-how > .nv-with { flex: 1 1 140px; min-width: 0; }

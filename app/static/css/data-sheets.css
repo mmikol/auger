@@ -1,0 +1,151 @@
+/* Data view, sheets (SPEC 12.2): Join, Stack, Summarize, Pivot, the small kinds of table, Unpivot, SQL and
+   Import settings. Prefix ds-.
+   Colours come from tokens.css only. */
+
+/* ---- shared ---- */
+/* A sheet takes the height of the window and can be dragged by its lower right corner (sheets.js keeps the
+   size); the result's first rows take the room that is left. */
+dialog.ds-dialog { height: calc(100vh - 48px); max-width: calc(100vw - 16px); max-height: calc(100vh - 16px); min-width: 480px; min-height: 320px; resize: both; }
+dialog.ds-dialog.ui-dialog-xl { --w: 1200px; }
+.ds-dialog .ui-dialog-box { height: 100%; max-height: none; }
+.ds-dialog .ui-dialog-body { display: flex; flex-direction: column; gap: var(--sp-3); }
+.ds-dialog .ui-dialog-body > * { flex: none; }
+.ds-dialog .ui-dialog-body > :is(.ds-sample, .ds-wait, .ds-sql-result):last-child { flex: 1 0 140px; min-height: 0; display: flex; flex-direction: column; }
+.ds-dialog .ui-dialog-body > :is(.ds-sample, .ds-wait, .ds-sql-result):last-child > .ds-preview { flex: 1 1 0; min-height: 0; max-height: none; }
+.ds-foot-note { flex: 1 1 0; min-width: 0; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ds-error { flex: none; }
+.ds-label { color: var(--ink-2); font-size: var(--fs-sm); font-weight: 500; }
+.ds-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
+.ds-section { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ds-section > h3, .ds-sample > h3 { margin: 0; }
+.ds-note { margin: 0; color: var(--ink-2); }
+
+.ds-preview {
+  position: relative; max-height: 260px; border: 1px solid var(--line); border-radius: var(--radius); overflow: auto;
+  background: var(--surface);
+}
+.ds-preview:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.ds-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+.ds-table th, .ds-table td {
+  height: 24px; padding: 0 var(--sp-2); border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap;
+  max-width: 280px; overflow: hidden; text-overflow: ellipsis;
+}
+.ds-table th { position: sticky; top: 0; z-index: 1; background: var(--surface-2); color: var(--ink-2); font-weight: 600; }
+.ds-table tbody tr:last-child td { border-bottom: 0; }
+.ds-table .num { text-align: right; }
+.ds-table .ui-type { margin-right: 2px; }
+.ds-blank { color: var(--muted); font-style: italic; }
+.ds-result-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-2); min-height: 20px; color: var(--ink-2); }
+.ds-result-line b { color: var(--ink); font-weight: 600; }
+.ds-wait { position: relative; display: flex; flex-direction: column; gap: 6px; min-height: 48px; }
+
+
+/* ---- join ---- */
+.ds-join { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-4); align-items: start; }
+.ds-setup { display: flex; flex-direction: column; gap: var(--sp-3); min-width: 0; }
+.ds-sentence { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.ds-sentence .ui-select { max-width: 170px; }
+.ds-pairs { display: flex; flex-direction: column; gap: 6px; }
+.ds-pair { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 24px; align-items: center; gap: 6px; }
+.ds-pair-more { display: flex; align-items: baseline; gap: var(--sp-2); padding-left: 8px; font-size: var(--fs-sm); }
+.ds-pair-more .ui-btn { margin-left: -8px; }
+
+.ds-cards { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); }
+.ds-card {
+  display: flex; flex-direction: column; gap: 2px; padding: var(--sp-2) 10px; border: 1px solid var(--line);
+  border-radius: var(--radius); background: var(--surface); cursor: pointer;
+}
+.ds-card:hover { border-color: var(--line-strong); }
+.ds-card.is-on { border-color: var(--accent); background: var(--accent-soft); }
+.ds-card:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 1px; }
+.ds-card-title { font-weight: 600; }
+.ds-card-rows { min-height: 16px; color: var(--ink-2); font-size: var(--fs-sm); }
+
+.ds-take { min-width: 0; margin: 0; padding: 0; border: 0; }
+.ds-take legend { display: flex; align-items: baseline; gap: var(--sp-2); padding: 0 0 4px; }
+.ds-take-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--sp-3); max-height: 132px; overflow: auto; }
+.ds-take-list .ui-check > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.ds-report { position: relative; min-width: 0; min-height: 200px; padding-left: var(--sp-4); border-left: 1px solid var(--line); }
+.ds-report-body { display: flex; flex-direction: column; gap: 10px; padding-top: 2px; }
+.ds-report-body p { margin: 0; }
+.ds-facts th[scope="row"] { background: none; color: var(--ink-2); font-weight: 400; text-align: left; }
+.ds-facts th, .ds-facts td { position: static; }
+.ds-result .num { margin-left: var(--sp-2); color: var(--ink-2); }
+.ds-unmatched { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.ds-unmatched summary { padding: 5px var(--sp-2); color: var(--ink-2); cursor: pointer; }
+.ds-unmatched summary:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.ds-unmatched[open] summary { border-bottom: 1px solid var(--line); }
+.ds-unmatched .ds-table th { position: static; }
+.ds-unmatched > .ds-table { display: block; max-height: 180px; overflow: auto; }
+.ds-sample { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+
+/* ---- stack ---- */
+.ds-stack-tables { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.ds-stack-tables .ui-select { width: 160px; }
+.ds-map { max-height: 300px; }
+.ds-map td { height: 30px; overflow: visible; }
+.ds-map td:first-child { font-weight: 600; }
+.ds-map .ui-select { width: 100%; min-width: 150px; }
+.ds-map .is-gap select { color: var(--ink-2); }
+.ds-map .is-hand { box-shadow: inset 3px 0 0 var(--accent); }
+.ds-map .is-auto td { color: var(--ink-2); font-weight: 400; }
+
+/* ---- summarize, unpivot ---- */
+.ds-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-4); align-items: start; }
+.ds-rows { display: flex; flex-direction: column; gap: 6px; }
+.ds-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+.ds-row > .ui-combo { flex: 1 1 140px; min-width: 120px; }
+.ds-row > .ui-select { flex: none; max-width: 170px; }
+.ds-row > .ds-name { flex: 1 1 120px; min-width: 100px; }
+.ds-row > .ds-edges { flex: 0 1 120px; }
+.ds-number { padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+.ds-number:last-child { padding-bottom: 0; border-bottom: 0; }
+.ds-row-where { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; flex-basis: 100%; padding-left: var(--sp-3); color: var(--ink-2); }
+/* The step forms' condition builder inside a number of the Summarize sheet. */
+.ds-where { display: grid; gap: 6px; flex: 1 1 100%; min-width: 0; max-width: 420px; justify-items: start; }
+.ds-where > .dp-field { width: 100%; }
+.ds-rows-add { display: flex; gap: var(--sp-2); margin-left: -8px; }
+.ds-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-3); }
+.ds-fields > .ds-wide { grid-column: 1 / -1; }
+
+/* ---- pivot: the fields on the left, the result beside them at all times ---- */
+.ds-dialog .ui-dialog-body > .ds-pivot { flex: 1 1 0; min-height: 0; }
+.ds-pivot { display: grid; grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); gap: var(--sp-4); }
+.ds-pivot-fields { display: flex; flex-direction: column; gap: var(--sp-3); min-height: 0; padding-right: var(--sp-1); overflow: auto; }
+.ds-pivot-fields > .ui-select { flex: none; }
+.ds-pivot-result { min-width: 0; min-height: 0; }
+.ds-pivot-result > .ds-preview { flex: 1 1 0; min-height: 0; max-height: none; }
+@media (max-width: 720px) { .ds-pivot { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(160px, 1fr); } }
+
+/* ---- the small kinds of table: the catalog's fields over the result ---- */
+.ds-kind-fields { display: flex; flex-direction: column; gap: var(--sp-3); max-width: 480px; }
+
+/* ---- sql ---- */
+.ds-sql-names { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.ds-sql-box .ui-textarea { width: 100%; min-height: 120px; }
+.ds-sql-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
+.ds-sql-bar .ui-input { width: 200px; }
+.ds-sql-result { position: relative; display: flex; flex-direction: column; gap: 6px; min-height: 60px; }
+.ds-sql-result .ds-preview { max-height: 320px; }
+
+/* ---- import settings ---- */
+.ds-import-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); }
+.ds-raw { max-height: 420px; }
+.ds-raw th:first-child, .ds-raw td:first-child { position: sticky; left: 0; z-index: 2; width: 1%; padding: 0; background: var(--surface-2); text-align: right; }
+.ds-raw th:first-child { z-index: 3; }
+.ds-raw-n {
+  display: block; width: 100%; height: 24px; padding: 0 var(--sp-2); border: 0; background: none; color: var(--ink-2);
+  font: inherit; font-variant-numeric: tabular-nums; text-align: right; cursor: pointer;
+}
+.ds-raw-n:hover { color: var(--ink); background: var(--surface-3); }
+.ds-raw-n:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.ds-raw tbody tr { cursor: pointer; }
+.ds-raw tbody tr:hover td { background: var(--surface-2); }
+.ds-raw tr.is-header td { background: var(--accent-soft); font-weight: 600; }
+.ds-raw tr.is-header td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+.ds-raw tr.is-skipped td:not(:first-child) { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--line-strong); }
+.ds-raw tr.is-edge td { border-bottom-color: var(--line-strong); }
+.ds-raw tr.ds-raw-gap td { color: var(--ink-2); font-style: italic; text-align: left; cursor: default; background: var(--surface); }
+.ds-raw-role { display: inline-block; margin-right: var(--sp-2); padding: 0 6px; border-radius: 8px; background: var(--surface-3); color: var(--ink-2); font-size: var(--fs-xs); font-weight: 500; line-height: 16px; }
+.ds-notes { display: flex; flex-direction: column; gap: 4px; margin: 0; padding-left: var(--sp-4); }

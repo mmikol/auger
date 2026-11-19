@@ -1,0 +1,30 @@
+/* Page polish of the clean-up wave (owner: polish), loaded just before look.css (which stays last). Colours come
+   from tokens.css only.
+
+   The list of tables (js/views/data/tables-pane.js): the name comes first. When a name and its size do not fit
+   one line, the size goes under the name (right aligned); a name longer than the whole line goes on over a second
+   line, and only one longer than two lines is cut with "…"; the item's tooltip holds it whole. */
+.dv-list-item { flex-wrap: wrap; row-gap: 0; }
+.dv-list-item > .dv-list-name {
+  flex: 1 1 auto; max-width: calc(100% - 12px - var(--sp-2));
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; white-space: normal; overflow-wrap: anywhere;
+}
+.dv-list-item > .dv-list-size { margin-left: auto; }
+
+/* The join type picker in dark (js/views/data/venn.js; look.css draws it): the pictures that are not chosen are
+   drawn in --ink with a half-strong fill, 4.6:1 on --surface (it was --ink-2 at 38 %, about 2.5:1, grey on dark
+   grey). The chosen one keeps its accent fill and ink outline. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .vj-btn:not([aria-checked="true"]):not([aria-pressed="true"]):not(:disabled) { color: var(--ink); border-color: var(--muted); }
+  :root:not([data-theme="light"]) .vj-btn:not([aria-checked="true"]) .vj-fill { fill: color-mix(in srgb, currentColor 50%, transparent); }
+  :root:not([data-theme="light"]) .vj-btn .vj-count { color: var(--ink); }
+}
+:root[data-theme="dark"] .vj-btn:not([aria-checked="true"]):not([aria-pressed="true"]):not(:disabled) { color: var(--ink); border-color: var(--muted); }
+:root[data-theme="dark"] .vj-btn:not([aria-checked="true"]) .vj-fill { fill: color-mix(in srgb, currentColor 50%, transparent); }
+:root[data-theme="dark"] .vj-btn .vj-count { color: var(--ink); }
+
+/* The add menu (js/views/data/add-menu.js): its groups in columns of their own (menu-columns.js), each group whole in
+   one column; the list scrolls down as one. Replaces the CSS columns of data.css. */
+.dv-ops-list { columns: auto; display: grid; grid-template-columns: repeat(var(--dv-ops-cols, 5), minmax(0, 1fr)); column-gap: var(--sp-2); align-content: start; }
+.dv-ops-col { display: flex; flex-direction: column; min-width: 0; }
+.dv-ops-list > .dv-ops-none { grid-column: 1 / -1; }

@@ -1,0 +1,157 @@
+/* Auger data grid (js/grid.js). AG Grid's own surfaces are themed in grid.js from the same tokens; this
+   file styles what the wrapper adds: header content, cell states, rows still loading and the two notices. */
+
+.cd-grid {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  font-variant-numeric: tabular-nums;
+}
+.cd-grid-view { width: 100%; height: 100%; }
+
+/* ---- header: type glyph + name, mini chart, 2 px "filled" bar along the bottom edge ---- */
+.cd-grid .ag-header-cell-label { align-items: flex-start; height: 100%; padding-top: 7px; }
+.cd-grid .ag-header-cell-text { flex: 1 1 auto; min-width: 0; }
+.cd-grid .ag-header-cell.cd-picked { background: var(--accent-soft); }
+
+/* While a column is sorted, AG's arrow stands where the type glyph was, so the name never loses room. */
+.cd-grid .ag-sort-indicator-container { position: absolute; top: 7px; left: 0; height: 18px; align-items: center; }
+.cd-grid .ag-sort-indicator-icon { padding: 0; }
+.cd-grid .ag-sort-order { position: absolute; top: 0; left: 12px; color: var(--ink-2); font-size: 9px; font-weight: 600; line-height: 1; }
+.cd-grid .ag-header-cell[aria-sort="ascending"] .cd-type,
+.cd-grid .ag-header-cell[aria-sort="descending"] .cd-type { visibility: hidden; }
+
+.cd-head { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.cd-head-top { display: flex; align-items: center; gap: 5px; height: 18px; min-width: 0; }
+.cd-head-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cd-type {
+  flex: none;
+  color: var(--muted);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cd-mini { display: block; fill: var(--deemph); }
+.cd-mini-rest { fill: var(--line); }
+.cd-fill { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--line); pointer-events: none; }
+.cd-fill > i { display: block; height: 100%; background: var(--muted); }
+.cd-picked .cd-mini { fill: var(--accent); }
+.cd-picked .cd-mini-rest { fill: var(--deemph); }
+.cd-picked .cd-fill > i { background: var(--accent); }
+.cd-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---- cells ---- */
+.cd-grid .ag-cell-inline-editing { border-radius: 0; }
+.cd-grid .ag-cell.cd-num { text-align: right; }
+.cd-grid .ag-cell.cd-blank { color: var(--muted); font-style: italic; }
+.cd-grid .ag-cell.cd-picked { background: var(--accent-soft); }
+.cd-grid .ag-cell.cd-rejected { background: var(--critical-soft); }
+/* leading / trailing spaces, one dot each */
+.cd-dots > i {
+  display: inline-block;
+  width: 4px;
+  height: 4px;
+  margin: 0 2px;
+  border-radius: 50%;
+  background: var(--accent);
+  vertical-align: middle;
+}
+
+/* changed by hand: a corner mark */
+.cd-grid .ag-cell.cd-edited::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  border: 3px solid transparent;
+  border-top-color: var(--accent);
+  border-right-color: var(--accent);
+}
+
+/* rows not loaded yet: a quiet placeholder, no spinner */
+.cd-grid .cd-row-loading .ag-cell::before {
+  content: "";
+  display: inline-block;
+  width: 56%;
+  max-width: 96px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--surface-2);
+  vertical-align: middle;
+}
+
+/* ---- notices ---- */
+.cd-note,
+.cd-bar {
+  position: absolute;
+  z-index: 5;
+  display: flex;
+  gap: var(--sp-2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+  box-shadow: var(--shadow);
+}
+.cd-note[hidden],
+.cd-bar[hidden] { display: none; }
+
+/* a refused edit, next to its cell */
+.cd-note { max-width: 340px; padding: 6px 10px; border-color: var(--critical); cursor: default; }
+.cd-note-icon {
+  flex: none;
+  margin-top: 1px;
+  color: var(--critical);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cd-note-text strong { font-weight: 600; color: var(--critical-ink); }
+.cd-note-hint { color: var(--ink-2); }
+
+/* rows that could not be fetched */
+.cd-bar { left: var(--sp-2); bottom: var(--sp-4); align-items: center; padding: 4px 4px 4px 10px; }
+.cd-bar-button {
+  height: 22px;
+  padding: 0 var(--sp-2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+.cd-bar-button:hover { background: var(--surface-2); }
+.cd-bar-button:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+
+/* ---- the header's menu button: shown while the header is hovered, focused or picked ---- */
+.cd-head-menu {
+  position: absolute;
+  right: 4px;
+  bottom: 6px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink-2);
+  opacity: 0;
+  cursor: pointer;
+}
+.cd-head-menu svg { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.cd-grid .ag-header-cell:hover .cd-head-menu,
+.cd-grid .ag-header-cell:focus-visible .cd-head-menu,
+.cd-grid .ag-header-cell.cd-picked .cd-head-menu,
+.cd-head-menu:focus-visible { opacity: 1; }
+.cd-head-menu:hover { background: var(--surface-2); color: var(--ink); }
+.cd-head-menu:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }

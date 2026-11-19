@@ -1,0 +1,10 @@
+CASE: Late deliveries
+
+Customer complaints about late deliveries roughly doubled in March. The VP of Logistics asks:
+what changed, where, and what is it costing us? Recommend what to do this week.
+
+Files: shipments.csv (one row per shipment, Feb 2 - Mar 29 2026), carriers.xlsx (carrier master
+with the penalty we credit per late shipment), lanes.csv (standard transit days and cost per kg),
+dc_daily.csv (planned capacity and units shipped per DC per day).
+
+A shipment is late when delivered_date is after promised_date. Count delivered shipments only.

@@ -1,0 +1,56 @@
+/* The code editors (js/views/data/code-editor.js, Monaco; owner: editor). The colours are the app's: Monaco's theme is
+   made from these same variables (code-theme.js), so the coloured text shown before an editor is made (.ce-static)
+   and Monaco look alike. The textarea editor used only when Monaco cannot be loaded keeps map.css's rules.
+   ce-  the editor          ce-static  its coloured text before Monaco          ce-box  Monaco's own
+   ce-mark / ce-gmark  the line of the last error (in the text / in the numbers)   ce-overflow  Monaco's widgets */
+
+.ce[data-engine="static"], .ce[data-engine="monaco"] { display: block; }
+.ce[data-engine="static"] { overflow: hidden; }
+.ce-box { position: absolute; inset: 0; }
+/* a cell of the canvas: its suggestions and hovers are drawn inside it and may reach over the cells around */
+.ce[data-engine="monaco"] .monaco-editor { overflow: visible; }
+.fg-world .mc:focus-within { z-index: 6; }
+.ce.is-fill { position: relative; min-height: 0; }
+
+/* before Monaco: the same text, colours, numbers and caret place */
+.ce-static {
+  position: absolute; inset: 0; z-index: 1; display: flex; background: var(--code-bg); outline: none; cursor: text;
+  font: 12.5px/18px var(--mono); overflow: hidden;
+}
+.ce-static:focus-visible { box-shadow: inset 0 0 0 1px var(--focus); }
+.ce.is-readonly .ce-static { cursor: default; }
+.ce-static .ce-gutter { width: var(--ce-gutter, 23px); border-right: 0; }   /* Monaco's numbers, measured on the first editor */
+.ce-static .ce-lines { padding: 6px 0; }
+.ce-static .ce-hl { padding: 6px 10px 6px var(--ce-text, 26px); }
+.ce-static .ce-hl br { content: ""; }
+.ce-placeholder { position: absolute; top: 0; left: var(--ce-text, 26px); padding-top: 6px; color: var(--muted); pointer-events: none; white-space: pre; }
+
+/* a formula box: an input that holds a formula (one line, growing) */
+.ce.is-single {
+  box-sizing: content-box; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface);
+}
+/* the colours of a field of the form, not of a cell (Monaco's theme names its background in this variable) */
+.ce.is-single .monaco-editor { --vscode-editor-background: var(--surface); --vscode-editorGutter-background: var(--surface); }
+.ce.is-single .ce-static { background: var(--surface); }
+.ce.is-single:hover { border-color: var(--muted); }
+.ce.is-single:focus-within { border-color: var(--focus); outline: 2px solid var(--focus); outline-offset: -1px; }
+.ce.is-single.has-error { border-color: var(--critical); }
+.ce.is-single .ce-static { border-radius: var(--radius); }
+.ce.is-single .ce-static .ce-hl { padding: 5px 8px; }
+.ce.is-single .ce-placeholder { left: 8px; padding-top: 5px; }
+.ce.is-single .monaco-editor, .ce.is-single .monaco-editor .overflow-guard { border-radius: var(--radius); }
+.ce.is-single .monaco-editor .lines-content { padding-left: 8px; }
+.ce.is-single .ce-static:focus-visible { box-shadow: none; }
+
+/* Monaco: the app's font and calm edges */
+.ce .monaco-editor { --vscode-focusBorder: transparent; outline: none; }
+.ce .monaco-editor .margin { border-right: 0; }
+.ce .monaco-editor .line-numbers { font-variant-numeric: tabular-nums; }
+.ce-mark { background: var(--critical-soft); }
+.ce .monaco-editor .ce-gmark { border-left: 2px solid var(--critical); background: var(--critical-soft); width: 6px !important; margin-left: 2px; }
+.ce-static .ce-gmark { left: 0; right: 0; }
+
+/* the widgets: suggestions, hovers, parameter hints, drawn over the page (or inside the dialog the editor is in) */
+.ce-overflow { position: absolute; top: 0; left: 0; z-index: var(--z-pop); width: 0; height: 0; overflow: visible; }
+.ce-overflow .monaco-hover, .ce-overflow .suggest-widget, .ce-overflow .suggest-details { border-radius: var(--radius); box-shadow: var(--shadow); }
+.ce-overflow .monaco-hover code, .ce-overflow .monaco-hover-content code { font-family: var(--mono); }

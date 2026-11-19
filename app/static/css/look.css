@@ -1,0 +1,85 @@
+/* Auger's own look, loaded last (owner: look). Colours come from tokens.css only.
+
+   Shape language, one rule each:
+     pressed things are round    buttons, segmented switches, chips, badges: --radius-ctl (a full capsule)
+     typed-in things are soft    inputs, selects, text areas: --radius (6 px)
+     surfaces are quiet          panels, menus, dialogs: hairline border, --radius-lg, shadow only when floating
+     a node is a capsule         --node-radius, a round port where a link enters and leaves (.au-port), the
+                                 selected node gets an ink outline and the accent only in its port
+     labels are set in mono      section titles, column heads of lists, counts: the monospace face, tracked out
+   The accent (petrol teal) marks the one primary action, the focus ring and the selection; nothing else.
+
+   Join type picker (js/views/data/venn.js): .vj, .vj-row, .vj-btn, .vj-icon, .vj-fill, .vj-ring, .vj-line,
+   .vj-count, .vj-name. Brand (js/ui/brand.js): .au-mark, .au-word. */
+
+/* ---- controls ---- */
+.ui-btn { border-radius: var(--radius-ctl); }
+.ui-btn:not(.ui-btn-icon) { padding-inline: calc(var(--px) + 2px); }
+.ui-seg { border-radius: var(--radius-ctl); }
+.ui-seg-item { border-radius: var(--radius-ctl); }
+.ui-badge, .ui-chip, .ui-chip-main, .ui-tab-count { border-radius: var(--radius-ctl); }
+.ui-kbd { border-radius: 3px; font-family: var(--mono); }
+.ui-btn-primary .ui-kbd { border-radius: 3px; }
+
+/* ---- labels ---- */
+.section-title, .home-cols, .dp-field-label, .ds-label, .ui-field-label {
+  font-family: var(--mono); font-size: var(--fs-xs); font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase;
+}
+.dp-field-label, .ds-label { color: var(--ink-2); }
+
+/* ---- brand ---- */
+.au-mark { display: block; flex: none; color: var(--accent); }
+.au-word { font-family: var(--mono); font-size: var(--fs-md); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+.app-brand { width: auto; min-width: var(--row); padding: 0 4px; border-radius: var(--radius-ctl); gap: 6px; grid-auto-flow: column; text-decoration: none; }
+.app-brand-name { font-family: var(--mono); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+
+/* ---- nodes of the graph (tokens for whoever draws them; the tables map of canvas.css follows them) ---- */
+.pc-card { border-radius: var(--node-radius); }
+.pc-progress { left: 12px; right: 12px; border-radius: 1px; }
+.pc-node.is-selected .pc-card, .pc-node.is-from .pc-card {
+  border-color: var(--ink); background: var(--surface); box-shadow: 0 0 0 1px var(--ink);
+}
+.au-port {
+  width: 9px; height: 9px; border: 1.5px solid var(--line-strong); border-radius: 50%; background: var(--surface);
+}
+.is-selected > .au-port, .is-selected .au-port { border-color: var(--accent); background: var(--accent); }
+
+/* ---- join type picker ---- */
+.vj { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px; min-width: 0; }
+.vj-row { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
+.vj-btn {
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; flex: none;
+  min-width: 46px; min-height: 30px; padding: 5px 5px 4px; border: 1px solid var(--line-strong); border-radius: 15px;
+  background: var(--surface); color: var(--ink-2); cursor: default;
+}
+.vj-btn:hover { background: var(--surface-2); color: var(--ink); }
+.vj-btn:disabled { opacity: 0.4; pointer-events: none; }
+.vj-btn[aria-checked="true"], .vj-btn[aria-pressed="true"] {
+  border-color: var(--ink); background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--ink);
+}
+.vj-icon { display: block; flex: none; }
+.vj-ring, .vj-line { fill: none; stroke: currentColor; stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
+.vj-ring.is-dashed { stroke-dasharray: 2 2.2; }
+.vj-fill { fill: color-mix(in srgb, currentColor 38%, transparent); }
+.vj-btn[aria-checked="true"] .vj-fill { fill: var(--accent); }
+.vj-btn[aria-pressed="true"] .vj-line, .vj-btn[aria-pressed="true"] .vj-ring { stroke: var(--accent); }
+.vj-count { min-height: 13px; color: var(--ink-2); font: 500 10px/13px var(--mono); font-variant-numeric: tabular-nums; }
+.vj-name { align-self: center; padding-left: 4px; color: var(--ink); font-size: var(--fs-sm); font-weight: 600; white-space: nowrap; }
+@media (forced-colors: active) {
+  .vj-fill { fill: GrayText; }
+  .vj-btn[aria-checked="true"] .vj-fill { fill: Highlight; }
+}
+
+/* ---- lists that were cut (defects-close 2 and 4) ---- */
+/* Checks: lines under the fold are counted in a small button under the list. */
+.ck-more {
+  flex: none; align-self: flex-end; height: 20px; margin: 3px var(--sp-2); padding: 0 8px; border: 1px solid var(--line-strong);
+  border-radius: var(--radius-ctl); background: var(--surface); color: var(--ink-2); font: 500 var(--fs-xs)/1 var(--mono); cursor: default;
+}
+.ck-more:hover { background: var(--surface-2); color: var(--ink); }
+/* Function list: an example longer than its column wraps instead of ending in an ellipsis. */
+.fx-item { align-items: start; white-space: normal; }
+.fx-words, .fx-result { white-space: nowrap; }
+.fx-example { overflow: visible; white-space: normal; overflow-wrap: anywhere; line-height: 1.45; padding: 3px 0; }
+.fx-words { padding: 2px 0; }
+.fx-result { padding: 3px 0; }

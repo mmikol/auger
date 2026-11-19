@@ -1,0 +1,24 @@
+/* The preview filter chips (js/views/data/preview-filters.js, SPEC 37): a bar under the table preview's head, shown only
+   while there are chips. Each chip: the column in bold, the formal operator and the values; a chip that does not apply
+   at the selected node is drawn dashed and muted. Then "1,204 of 24,034", Save as step and Clear all. */
+
+.dt-filters {
+  display: flex; flex: none; align-items: center; gap: var(--sp-2); min-height: 32px; padding: 3px var(--sp-2) 3px var(--sp-3);
+  border-top: 1px solid var(--line); background: var(--surface); color: var(--ink-2); white-space: nowrap;
+}
+.dt-filters > .ui-icon { flex: none; color: var(--accent); }
+.dt-filters > .ui-btn { flex: none; }
+.dt-chips {
+  display: flex; flex: 1 1 auto; flex-wrap: wrap; align-items: center; gap: 4px; min-width: 0; max-height: 52px; margin: 0; padding: 0;
+  overflow-y: auto; list-style: none;
+}
+.dt-chips > li { display: flex; min-width: 0; max-width: min(380px, 100%); }
+.dt-chip { max-width: 100%; border-color: var(--accent); background: var(--accent-soft); }
+.dt-chip .ui-chip-main { min-width: 0; }
+.dt-chip .ui-chip-label { min-width: 0; }
+.dt-chip-col { color: var(--ink); font-weight: 600; }
+.dt-chip-words { color: var(--ink); font-variant-numeric: tabular-nums; }
+.dt-chip.is-off { border-style: dashed; border-color: var(--line-strong); background: var(--surface); color: var(--muted); }
+.dt-chip.is-off .dt-chip-col, .dt-chip.is-off .dt-chip-words { color: var(--muted); }
+.dt-filters-n { flex: none; font-variant-numeric: tabular-nums; }
+.dt-filters-n b { color: var(--ink); font-weight: 600; }
